@@ -38,13 +38,7 @@
   home.stateVersion = "26.05";
 
   dotfiles.repositories = {
-    "Projects/Uni-Mobile" = "git@github.com:sorrtory/Uni-Mobile.git";
-    "Projects/Uni-Julia" = "git@github.com:sorrtory/Uni-Julia.git";
-    "Projects/Uni-AI" = "git@github.com:sorrtory/Uni-AI.git";
-    "Projects/Uni-Bioinformatics" = "git@github.com:sorrtory/Uni-Bioinformatics.git";
-    "Projects/freebooru" = "git@github.com:sorrtory/freebooru.git";
     "Projects/scripts" = "git@github.com:sorrtory/scripts.git";
-    "Projects/secrets" = "git@github.com:sorrtory/secrets.git";
     "Documents/keepass" = "git@github.com:sorrtory/keepass.git";
     "Documents/Knowledge-Database" = "git@github.com:sorrtory/knowledge-database.git";
   };
