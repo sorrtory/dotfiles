@@ -247,29 +247,6 @@ which `is_on_all_workspaces()` holds.
 the build at that point rather than leaving a patch that silently matches
 nothing.
 
-### python3Packages.spotapi
-
-- **Defect in:** `unstablePkgs.python3Packages.spotapi` at 1.2.7, the pin spotdl
-  comes from.
-- **Checked:** 2026-09-20.
-- **Upstream:** [Aran404/SpotAPI](https://github.com/Aran404/SpotAPI); nothing
-  filed.
-- **Defined in:** [modules/scripts.nix](../modules/scripts.nix).
-
-spotapi's TLS client is constructed with an empty proxy and never consults the
-environment, so its Spotify lookups always go direct. Where Spotify is
-region-blocked that request lands on a "not available" page and spotapi dies
-with an `IndexError` parsing it. spotdl's own `--proxy` does not cover this: it
-reaches only the audio download, while the Spotify and YouTube Music lookups
-read the environment.
-
-We fall back to the environment's HTTPS proxy, which `download` sets from
-`PROXY`, scoped to that one process. The override goes on the Python scope
-rather than on spotdl so that SpotipyFree, its other consumer, gets it too.
-
-**Removed when** upstream honours the environment. `--replace-fail` breaks the
-build then.
-
 ## Neovim plugins
 
 lazy.nvim pins these in
@@ -309,6 +286,8 @@ test fail rather than the editor.
 
 ## Removed
 
-Nothing yet. An entry moves here, cut down to a line naming the version that
-fixed it, in the commit that deletes the override — so the next person meeting
-the same symptom can see it was already dealt with, and when.
+- **python3Packages.spotapi:** proxy fallback removed on 2026-11-09 after
+  confirming that unpatched 1.2.8 honors `HTTPS_PROXY` and `https_proxy` through
+  [curl_cffi](https://github.com/Aran404/SpotAPI/commit/369bbc691f6492d57fbbd5b6dd85d12163e6fd8c).
+  A local CONNECT proxy check also confirmed explicit proxy arguments take
+  precedence; `modules/scripts.nix` now uses plain `unstablePkgs.spotdl`.
