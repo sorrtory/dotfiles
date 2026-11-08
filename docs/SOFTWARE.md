@@ -239,6 +239,16 @@ Home Manager GNOME tool from Nixpkgs, the same on every distro.
 Nixpkgs `delta` through Home Manager's `programs.delta`, with Git integration
 enabled.
 
+### Deno
+
+- **Purpose:** JavaScript runtime for yt-dlp's YouTube challenge solver.
+- **State:** Active.
+- **Owner:** [Home Manager global packages](../modules/packages.nix).
+- **Used by:** yt-dlp and the [download command](../scripts/bin/download.sh).
+
+Nixpkgs `deno` is available globally and in `download`'s runtime inputs.
+yt-dlp detects it automatically, so `--js-runtimes node` is unnecessary.
+
 ### direnv (with `nix-direnv`)
 
 - **Purpose:** Per-directory environments, activating project development shells.
@@ -1167,7 +1177,8 @@ Nixpkgs does not carry this plugin. The [local package](../packages/yazi-copy-fi
 Verified official standalone Linux release in `~/.local/bin`; updates remain
 explicit through `yt-dlp -U`; it is the audio and video backend of the
 `download` command, which resolves it from `PATH` and falls back to
-the path this phase owns.
+the path this phase owns. The release bundles the EJS challenge solver;
+Home Manager supplies Deno as its automatically detected JavaScript runtime.
 
 ### zoxide
 

@@ -76,6 +76,11 @@ in
     # these; fontconfig below exposes them to XeLaTeX and desktop applications.
     corefonts
     curl
+
+    # yt-dlp detects Deno automatically for YouTube's JavaScript challenges.
+    # Also in download's runtime inputs, so both entry points can use it.
+    deno
+
     eza
     exiftool
     fd

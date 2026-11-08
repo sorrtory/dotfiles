@@ -32,6 +32,7 @@ let
       pkgs.aria2
       pkgs.coreutils
       pkgs.curl
+      pkgs.deno
       pkgs.fzf
       pkgs.imagemagick
       pkgs.jq
