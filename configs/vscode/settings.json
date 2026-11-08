@@ -265,4 +265,7 @@
     },
     "julia.juliaup.install.hint": false,
     "julia.enableCrashReporter": false,
+    "[python]": {
+        "editor.defaultFormatter": "ms-python.black-formatter"
+    },
 }
