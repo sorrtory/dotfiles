@@ -351,6 +351,12 @@ Host-owned; excluded from normal Home Manager activation.
 Not selected; its `PATH` does not survive a GUI or session launch, which a
 global Nix-provided Node does not need a workaround for.
 
+### Foliate
+
+- **Purpose:** Read e-books.
+- **State:** Active.
+- **Owner:** [Home Manager global packages](../modules/packages.nix).
+
 ### `fzf`
 
 - **Purpose:** Interactive fuzzy finder.

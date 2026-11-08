@@ -85,6 +85,7 @@ in
     exiftool
     fd
     ffmpeg
+    foliate
     fzf
     gcc
     gdb
