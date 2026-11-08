@@ -35,6 +35,41 @@ let
   generatedTheme = pkgs.writeText "dotfiles-color-theme.json"
     (import ../theme/vscode-theme.nix { inherit lib colors; });
 
+  # Word operators read as keywords in every palette, including native
+  # themes. Match grammar scopes rather than logical operators globally:
+  # JS/C/C++ use logical for symbols too. Ruby, PHP and PowerShell share
+  # scopes between words and symbols, so those logical symbols follow suit.
+  wordOperatorScopes = pkgs.writeText "vscode-word-operator-scopes.json"
+    (builtins.toJSON [
+      "keyword.operator.logical.python"
+      "keyword.operator.logical.lua"
+      "keyword.operator.logical.ruby"
+      "keyword.operator.logical.perl"
+      "keyword.operator.logical.php"
+      "keyword.operator.logical.powershell"
+      "keyword.operator.comparison.powershell"
+      "keyword.operator.bitwise.powershell"
+      "keyword.operator.unary.powershell"
+      "keyword.operator.expression"
+      "keyword.operator.type.asserts"
+      "keyword.operator.type.modifier"
+      "keyword.operator.new"
+      "keyword.operator.delete"
+      "keyword.operator.instanceof"
+      "keyword.operator.as.php"
+      "keyword.operator.type.php"
+      "keyword.operator.wordlike"
+      "keyword.operator.wordlike keyword.operator"
+      "keyword.operator.sizeof"
+      "keyword.operator.alignof"
+      "keyword.operator.alignas"
+      "keyword.operator.noexcept"
+      "keyword.operator.typeid"
+      "keyword.operator.functionlike"
+      "keyword.operator.isa.julia"
+      "keyword.operator.relation.in.julia"
+    ]);
+
   extensionPublisher = "dotfiles";
   extensionName = "dotfiles-theme";
   extensionId = "${extensionPublisher}.${extensionName}";
@@ -91,10 +126,19 @@ let
         cp "$src/$path" "$dir/themes/dotfiles-color-theme.json"
       ''}
 
-      # The name is what VS Code lists and what settings.json selects; the
-      # customizations are merged last so an override always wins.
+      # The name is what VS Code lists and what settings.json selects. Reuse
+      # the source theme's keyword shade for word operators; color overrides
+      # still win over the source theme's workbench colors.
       jq --slurpfile extra ${customizationsJson} \
-        '.name = "Dotfiles" | .colors = ((.colors // {}) + $extra[0])' \
+        --slurpfile words ${wordOperatorScopes} '
+          def scopes:
+            .scope // [] | if type == "string" then split(",") | map(gsub("^\\s+|\\s+$"; "")) else . end;
+          ([.tokenColors[] | select(scopes | index("keyword")) | .settings.foreground // empty] | last)
+            // error("Dotfiles source theme has no keyword foreground") as $keyword |
+          .name = "Dotfiles" |
+          .colors = ((.colors // {}) + $extra[0]) |
+          .tokenColors += [{ name: "Word operators", scope: $words[0], settings: { foreground: $keyword } }]
+        ' \
         "$dir/themes/dotfiles-color-theme.json" > theme.json
       mv theme.json "$dir/themes/dotfiles-color-theme.json"
 

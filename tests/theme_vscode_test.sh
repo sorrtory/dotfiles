@@ -8,6 +8,12 @@ set -euo pipefail
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 command -v jq >/dev/null || fail 'jq must be on PATH'
+command -v node >/dev/null || fail 'node must be on PATH'
+
+# Use the configured editor's grammar and token-color engine, without a GUI.
+vscode=$(nix build --impure --no-link --print-out-paths --expr "
+  (builtins.getFlake \"$REPO_ROOT\").homeConfigurations.z.config.programs.vscode.package")
+vscode_app="$vscode/lib/vscode/resources/app"
 
 # The built Dotfiles extension for a theme, optionally with extra modules.
 extension() {
@@ -75,6 +81,94 @@ for theme in gruvbox onedark autumn-leaves; do
     fail "$theme: editor.background is $(jq -r '.colors["editor.background"]' "$json"), expected ${want_background[$theme]}"
   [[ $(jq -r '.tokenColors | length' "$json") -gt 20 ]] ||
     fail "$theme: the theme colors almost no syntax"
+
+  # Exercise word and symbolic operators through each built theme's real
+  # grammar. Some grammars share a scope between both forms (Ruby/PHP/PS).
+  node - "$json" "$vscode_app" <<'JS'
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const [themePath, app] = process.argv.slice(2);
+const textmate = require(`${app}/node_modules/vscode-textmate`);
+const oniguruma = require(`${app}/node_modules/vscode-oniguruma`);
+
+const fixtures = [
+  ['python', 'if left and right or not other in values and item is other == value + offset: pass', ['and', 'or', 'not', 'in', 'is'], ['==', '+']],
+  ['lua', 'if left and right or not other then return value + offset end', ['and', 'or', 'not'], ['+']],
+  ['ruby', 'if left and right or not other && value then puts value + offset end', ['and', 'or', 'not'], ['+'], ['&&']],
+  ['javascript', 'if (left && right || !other) { typeof value; value instanceof Thing; key in obj; new Thing(); delete obj.key; }', ['typeof', 'instanceof', 'in', 'new', 'delete'], ['&&', '||', '!']],
+  ['typescript', 'if (left && right || !other) { typeof value; value instanceof Thing; key in obj; new Thing(); }', ['typeof', 'instanceof', 'in', 'new'], ['&&', '||', '!']],
+  ['cpp', 'if (left and right or not other) { auto value = sizeof(item) + offset; }', ['and', 'or', 'not', 'sizeof'], ['+']],
+  ['c', 'if (left && right) { int value = sizeof(item) + offset; }', ['sizeof'], ['&&', '+']],
+  ['java', 'if (left && right) { boolean value = item instanceof Thing; }', ['instanceof'], ['&&']],
+  ['csharp', 'if (left is Thing and not null or Other) { var value = item as Thing; value = left && right; }', ['is', 'and', 'not', 'or', 'as'], ['&&']],
+  ['julia', 'if left && right; value isa Thing; item in items; end', ['isa', 'in'], ['&&']],
+  ['php', '<?php if ($left and $right or $other xor $value && $another) { echo $value instanceof Thing; $value + 1; }', ['and', 'or', 'xor', 'instanceof'], ['+'], ['&&']],
+  ['powershell', 'if ($left -and $right -or -not !$other) { $value -is [string]; $value -band 1; -join $value; $value + 1 }', ['-and', '-or', '-not', '-is', '-band', '-join'], ['+'], ['!']],
+  ['perl', 'if ($left and $right or not $other) { print $value + 1; }', ['and', 'or', 'not'], ['+']],
+];
+
+(async () => {
+  await oniguruma.loadWASM(fs.readFileSync(`${app}/node_modules/vscode-oniguruma/release/onig.wasm`));
+  const grammars = new Map();
+  const languages = new Map();
+  for (const entry of fs.readdirSync(`${app}/extensions`, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const directory = `${app}/extensions/${entry.name}`;
+    if (!fs.existsSync(`${directory}/package.json`)) continue;
+    const manifest = JSON.parse(fs.readFileSync(`${directory}/package.json`, 'utf8'));
+    for (const grammar of manifest.contributes?.grammars || []) {
+      grammars.set(grammar.scopeName, path.resolve(directory, grammar.path));
+      if (grammar.language) languages.set(grammar.language, grammar.scopeName);
+    }
+  }
+  const theme = JSON.parse(fs.readFileSync(themePath, 'utf8'));
+  const rawTheme = { settings: [
+    { settings: { foreground: theme.colors['editor.foreground'], background: theme.colors['editor.background'] } },
+    ...theme.tokenColors,
+  ] };
+  const registryOptions = {
+    theme: rawTheme,
+    onigLib: Promise.resolve({
+      createOnigScanner: patterns => new oniguruma.OnigScanner(patterns),
+      createOnigString: value => new oniguruma.OnigString(value),
+    }),
+    loadGrammar: async scope => {
+      const file = grammars.get(scope);
+      return file ? textmate.parseRawGrammar(fs.readFileSync(file, 'utf8'), file) : null;
+    },
+  };
+  const registry = new textmate.Registry(registryOptions);
+  // Removing our added rule provides the baseline for symbolic operators.
+  const original = new textmate.Registry({ ...registryOptions, theme: {
+    settings: rawTheme.settings.filter(rule => rule.name !== 'Word operators'),
+  } });
+  for (const [language, line, words, symbols, sharedSymbols = []] of fixtures) {
+    const grammar = await registry.loadGrammar(languages.get(language));
+    const { tokens } = grammar.tokenizeLine2(line, textmate.INITIAL);
+    const colors = registry.getColorMap();
+    const baselineGrammar = await original.loadGrammar(languages.get(language));
+    const baselineTokens = baselineGrammar.tokenizeLine2(line, textmate.INITIAL).tokens;
+    function foreground(word, encoded = tokens, colorMap = colors) {
+      const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const pattern = /[a-z]/i.test(word) ? `(?<![\\w])${escaped}(?![\\w])` : escaped;
+      const match = new RegExp(pattern).exec(line);
+      assert(match, `${language}: fixture lacks ${word}`);
+      let metadata;
+      for (let i = 0; i < encoded.length && encoded[i] <= match.index; i += 2) metadata = encoded[i + 1];
+      return colorMap[(metadata >>> 15) & 0x1ff];
+    }
+    for (const word of [...words, ...sharedSymbols]) {
+      assert.equal(foreground(word), foreground('if'), `${language}: ${word} must use keyword foreground`);
+    }
+    for (const symbol of symbols) {
+      const expected = foreground(symbol, baselineTokens, original.getColorMap());
+      assert.equal(foreground(symbol), expected, `${language}: ${symbol} must retain its original foreground`);
+    }
+  }
+  console.log(`word operators: ${fixtures.length} languages passed`);
+})().catch(error => { console.error(error); process.exitCode = 1; });
+JS
 done
 
 # An operator override reaches the editor through the theme the extension
