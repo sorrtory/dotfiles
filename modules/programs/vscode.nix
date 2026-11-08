@@ -104,7 +104,20 @@ in
 {
   programs.vscode = {
     enable = true;
-    package = pkgs.vscode;
+    # The stable builder still replaces ripgrep at its pre-1.122 path, but
+    # 1.144.0 ships ripgrep-universal with a platform subdirectory. Backport
+    # the corrected path from unstable while keeping the stable package.
+    # Remove this override when stable's builder knows the new layout.
+    package = pkgs.vscode.overrideAttrs (old:
+      let
+        oldPath = "@vscode/ripgrep/bin/rg";
+        newPath = "@vscode/ripgrep-universal/bin/linux-x64/rg";
+      in {
+        postPatch =
+          assert lib.assertMsg (lib.hasInfix oldPath old.postPatch)
+            "VS Code's Nixpkgs ripgrep path changed; review docs/WORKAROUNDS.md and remove the override";
+          lib.replaceStrings [ oldPath ] [ newPath ] old.postPatch;
+      });
 
     # The default profile only, so mutableExtensionsDir stays on: Home
     # Manager links these three in and leaves everything installed by hand

@@ -190,9 +190,33 @@ update. Remove the launcher wrapper and this entry together.
 
 ## Self-announcing
 
-These patch a named line of someone else's source through `--replace-fail`, so
-the build breaks the moment upstream touches it. They still need an entry, to
-say what to do when that break arrives, but they will not rot unnoticed.
+These patch a named line of someone else's source through `--replace-fail` or
+assert that the original text is present, so the build breaks the moment
+upstream touches it. They still need an entry to say what to do when that
+break arrives, but they will not rot unnoticed.
+
+### vscode
+
+- **Defect in:** `pkgs.vscode` at 1.144.0, on the stable pin.
+- **Checked:** 2026-11-09.
+- **Upstream:** [Nixpkgs#585147](https://github.com/NixOS/nixpkgs/pull/585147)
+  proposes the stable backport; it is still open and unmerged as of the check
+  date. The locked unstable pin's
+  [generic builder](https://github.com/NixOS/nixpkgs/blob/1d060086d60cb76a40cf37109f979d88a5bd6396/pkgs/applications/editors/vscode/generic.nix#L448-L489)
+  already handles the new layout.
+- **Defined in:** [modules/programs/vscode.nix](../modules/programs/vscode.nix).
+
+The stable pin updates VS Code to 1.144.0 but its builder still removes
+`@vscode/ripgrep/bin/rg`. The archive instead ships
+`@vscode/ripgrep-universal/bin/linux-x64/rg`, so `patchPhase` fails before the
+user environment can build.
+
+We replace the old path in the package's `postPatch` with the new Linux x64
+path, preserving the replacement with Nixpkgs' ripgrep and the rest of the
+stable package. An assertion makes a changed builder require review.
+
+**Removed when** the stable builder handles `ripgrep-universal` itself: delete
+the override and this entry together, then build the activation package.
 
 ### gnomeExtensions.blur-my-shell
 
