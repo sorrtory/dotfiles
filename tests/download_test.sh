@@ -62,13 +62,13 @@ run --as mp4 --using yt-dlp URL >/dev/null
   fail 'remuxing fails outright when the codecs do not fit the container'
 
 run --as original --using gallery-dl URL >/dev/null
-[[ $(recorded) == 'gallery-dl --proxy http://p:3128 URL '* ]] ||
+[[ $(recorded) == 'gallery-dl --proxy http://p:3128 -D . URL '* ]] ||
   fail "bare image should publish as downloaded: $(recorded)"
 [[ $(recorded) != *'--exec'* ]] ||
   fail 'bare image must not run a converter'
 
 run --as jpg --using gallery-dl URL >/dev/null
-[[ $(recorded) == 'gallery-dl --proxy http://p:3128 --exec '* ]] ||
+[[ $(recorded) == 'gallery-dl --proxy http://p:3128 -D . --exec '* ]] ||
   fail "jpg should convert through gallery-dl's exec: $(recorded)"
 
 run --as file --using aria2c URL >/dev/null

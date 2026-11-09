@@ -37,7 +37,8 @@ cannot hold it. Add -- --no-embed-thumbnail to leave it out.
 Backend options go after -- and are passed untouched. --cookies FILE and
 --cookies-from-browser BROWSER are translated for the chosen backend.
 Cookies are off by default. -f / --firefox uses cookies from Firefox.
-Files land in the current directory. Use backend options for destinations:
+Files land directly in the current directory, without gallery-dl's site folders.
+Use backend options for destinations:
 -P for yt-dlp, -D for gallery-dl, -d for aria2c, -O for gdown.
 
 --spotify-meta sends a YouTube link to spotdl for Spotify tags. spotdl's
@@ -389,7 +390,9 @@ gallery-dl)
   # An empty --proxy does not mean a direct connection here, unlike yt-dlp:
   # gallery-dl treats it as unset and reads the environment instead. Turning
   # that off is what actually makes PROXY= direct.
-  command=(gallery-dl --proxy "$proxy")
+  # Save directly into the working directory. Backend options follow later,
+  # so an explicit destination or directory layout still wins.
+  command=(gallery-dl --proxy "$proxy" -D .)
   [[ -n $proxy ]] || command+=(-o proxy-env=false)
   case $format in
   jpg) command+=(--exec "$(converter jpg 'png|webp|bmp|tif|tiff|avif|jxl|heic|heif')") ;;

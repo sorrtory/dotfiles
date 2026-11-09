@@ -277,8 +277,9 @@ artwork through yt-dlp, so `--as wav` and `--as aac` skip it. Add
 Backend options go after `--`, untouched. `--cookies FILE` and
 `--cookies-from-browser BROWSER` work before the URL and are translated for the
 chosen backend. Cookies are off by default; retry with `download -f URL`
-(`--firefox`) to use Firefox cookies. Files land in the current directory; use the backend's own
-destination option (`-P` for yt-dlp, `-D` for gallery-dl, `-d` for aria2c,
+(`--firefox`) to use Firefox cookies. Files land directly in the current directory;
+gallery-dl's site and album subfolders are disabled by default. Use the backend's
+own destination option (`-P` for yt-dlp, `-D` for gallery-dl, `-d` for aria2c,
 `-O` for gdown). `PROXY= download URL` runs direct. `--spotify-meta` sends a
 YouTube link to spotdl for Spotify tags. Multiple URLs must use the same
 backend and default result; gdown takes one URL per invocation.
