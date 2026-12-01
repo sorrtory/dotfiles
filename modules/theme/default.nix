@@ -75,7 +75,9 @@ let
   # does nothing. `source` says which layer wrote it.
   checkedOverride = source: app: produced:
     let
-      colorKeys = requiredRoles ++ requiredAnsi ++ lib.optional (app == "telegram") "outgoingBubble";
+      colorKeys = requiredRoles ++ requiredAnsi
+        ++ lib.optional (app == "telegram") "outgoingBubble"
+        ++ lib.optional (app == "vscode") "markdownHeading1";
       own = extraKeys.${app} or [ ];
       known = colorKeys ++ [ "alpha" ] ++ own;
       given = lib.attrNames produced;
@@ -178,6 +180,8 @@ in
         `scheme` for Spotify, `variables` for Obsidian and Vesktop. Anything
         else is an evaluation error rather than a line that does nothing.
         Telegram also accepts an `outgoingBubble` color for sent messages.
+        VS Code accepts a `markdownHeading1` color for first-level Markdown
+        headings in generated themes.
 
         What it cannot check is whether the app's translator reads the role at
         all: `modules/theme/<app>-*.nix` writes one app's format out of the

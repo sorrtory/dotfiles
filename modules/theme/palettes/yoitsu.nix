@@ -62,6 +62,42 @@ in
       info = "#4d92a3";
       outgoingBubble = "#384963";
     };
+
+    vscode = colors: let
+      chrome = "#252d43";
+      field = "#394563";
+      fieldBorder = "#506080";
+    in {
+      markdownHeading1 = "#58a7f5";
+      colorCustomizations = {
+        "activityBar.background" = "#1c2030";
+        "sideBar.background" = "#1c2030";
+        "titleBar.activeBackground" = chrome;
+        "titleBar.inactiveBackground" = chrome;
+        "editorGroupHeader.tabsBackground" = chrome;
+        "tab.inactiveBackground" = chrome;
+        "tab.border" = chrome;
+        "panel.background" = chrome;
+        "statusBar.background" = chrome;
+        "statusBar.noFolderBackground" = chrome;
+        "commandCenter.background" = field;
+        "commandCenter.activeBackground" = field;
+        "commandCenter.border" = fieldBorder;
+        "commandCenter.activeBorder" = colors.accent;
+        "input.background" = field;
+        "input.border" = fieldBorder;
+        "input.placeholderForeground" = colors.subtext;
+        "dropdown.background" = field;
+        "dropdown.border" = fieldBorder;
+        "quickInput.background" = chrome;
+        "editorWidget.background" = chrome;
+        # Codex uses the menu surface for its composer in the VS Code webview.
+        "menu.background" = "#35405c";
+        "textLink.foreground" = colors.magenta;
+        "textLink.activeForeground" = colors.brightMagenta;
+        "editorLink.activeForeground" = colors.brightMagenta;
+      };
+    };
   };
 
   ansi = {

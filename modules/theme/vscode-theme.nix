@@ -17,9 +17,9 @@ let
   inherit (import ./color.nix { inherit lib; }) mix;
 
   # VS Code's bundled Markdown grammar exposes heading.1.markdown through
-  # heading.6.markdown. Use the same four shades as Neovim and Sublime.
+  # heading.6.markdown. Use the same ramp as Neovim and Sublime by default.
   heading = [
-    (mix error base 0.14)
+    (colors.markdownHeading1 or (mix error base 0.14))
     (mix accent text 0.10)
     (mix accent2 base 0.06)
     (mix info text 0.06)

@@ -15,20 +15,32 @@ vscode=$(nix build --impure --no-link --print-out-paths --expr "
   (builtins.getFlake \"$REPO_ROOT\").homeConfigurations.z.config.programs.vscode.package")
 vscode_app="$vscode/lib/vscode/resources/app"
 
-# The built Dotfiles extension for a theme, optionally with extra modules.
-extension() {
+# The theme data installed at the fixed path the extension reads.
+theme_json() {
   nix build --impure --no-link --print-out-paths --expr "
     let cfg = (builtins.getFlake \"$REPO_ROOT\").homeConfigurations.z.extendModules {
       modules = [ ({ lib, ... }: { dotfiles.theme.name = lib.mkForce \"$1\"; }) ${2-} ];
     };
-    in builtins.head (builtins.filter (e: (e.vscodeExtUniqueId or \"\") == \"dotfiles.dotfiles-theme\")
-      cfg.config.programs.vscode.profiles.default.extensions)" 2>/dev/null ||
-    fail "Dotfiles extension for $1"
+    in cfg.config.xdg.dataFile.\"dotfiles/theme/vscode.json\".source" ||
+    fail "Dotfiles theme data for $1"
 }
 
-theme_json() {
-  echo "$1/share/vscode/extensions/dotfiles.dotfiles-theme/themes/dotfiles-color-theme.json"
-}
+# Home Manager removes the editor's extension index if this manifest changes.
+# Check the actual manifest and link the activation uses across palette switches.
+nix eval --impure --expr "
+  let
+    home = (builtins.getFlake \"$REPO_ROOT\").homeConfigurations.z;
+    installation = name:
+      let config = (home.extendModules {
+        modules = [ ({ lib, ... }: { dotfiles.theme.name = lib.mkForce name; }) ];
+      }).config;
+      in {
+        index = config.home.file.\".vscode/extensions/.extensions-immutable.json\".text;
+        extension = toString config.home.file.\".vscode/extensions/dotfiles.dotfiles-theme\".source;
+      };
+    current = installation \"yoitsu\";
+  in assert current == installation \"gruvbox\" && current == installation \"autumn-leaves\"; true
+" >/dev/null || fail 'switching palettes changes the VS Code extension installation'
 
 # The repository's settings name the generated theme, permanently, and stay a
 # live-editable symlink so the VS Code UI can still write to them.
@@ -52,6 +64,23 @@ for want in dotfiles.dotfiles-theme jdinhlife.gruvbox zhuangtongfa.material-them
     fail "extensions do not include $want: ${ids[*]}"
 done
 
+ext=$(nix build --impure --no-link --print-out-paths --expr "
+  let config = (builtins.getFlake \"$REPO_ROOT\").homeConfigurations.z.config;
+  in builtins.head (builtins.filter (e: (e.vscodeExtUniqueId or \"\") == \"dotfiles.dotfiles-theme\")
+    config.programs.vscode.profiles.default.extensions)")
+extension_dir="$ext/share/vscode/extensions/dotfiles.dotfiles-theme"
+manifest="$extension_dir/package.json"
+[[ $(jq -r '.contributes.themes | length' "$manifest") == 1 ]] ||
+  fail 'the extension must contribute exactly one theme'
+[[ $(jq -r '.contributes.themes[0].label' "$manifest") == Dotfiles ]] ||
+  fail 'the contributed theme is not called Dotfiles'
+[[ $(jq -r '.contributes.themes[0].uiTheme' "$manifest") == vs-dark ]] ||
+  fail 'the contributed theme is not dark'
+theme_path=$(jq -r '.contributes.themes[0].path' "$manifest")
+data_dir=$(nix eval --raw "$REPO_ROOT#homeConfigurations.z.config.dotfiles.theme.dataDir")
+[[ $(readlink "$extension_dir/$theme_path") == "$data_dir/vscode.json" ]] ||
+  fail 'the extension does not read theme data from the activation path'
+
 # Gruvbox uses the native background. Autumn Leaves and Yoitsu use the
 # palette's base and generate their syntax colors from it.
 declare -A want_background=(
@@ -61,17 +90,7 @@ declare -A want_background=(
 )
 
 for theme in gruvbox yoitsu autumn-leaves; do
-  ext=$(extension "$theme")
-  manifest="$ext/share/vscode/extensions/dotfiles.dotfiles-theme/package.json"
-  json=$(theme_json "$ext")
-
-  # One theme, under the name the repository's settings select.
-  [[ $(jq -r '.contributes.themes | length' "$manifest") == 1 ]] ||
-    fail "$theme: the extension contributes more than one theme"
-  [[ $(jq -r '.contributes.themes[0].label' "$manifest") == Dotfiles ]] ||
-    fail "$theme: the contributed theme is not called Dotfiles"
-  [[ $(jq -r '.contributes.themes[0].uiTheme' "$manifest") == vs-dark ]] ||
-    fail "$theme: the contributed theme is not a dark one"
+  json=$(theme_json "$theme")
 
   jq -e . "$json" >/dev/null || fail "$theme: the theme file is not valid JSON"
   [[ $(jq -r '.name' "$json") == Dotfiles ]] ||
@@ -176,20 +195,20 @@ done
 # theme is the harder case: the override has to win over the value the
 # upstream extension shipped.
 override='{ dotfiles.theme.overrides.vscode.colorCustomizations = { "editor.background" = "#123456"; }; }'
-json=$(theme_json "$(extension gruvbox "$override")")
+json=$(theme_json gruvbox "$override")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#123456' ]] ||
   fail 'an override does not reach the theme built from a native extension'
 
-json=$(theme_json "$(extension autumn-leaves "$override")")
+json=$(theme_json autumn-leaves "$override")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#123456' ]] ||
   fail 'an override does not reach the generated theme'
 
 # A role remap follows the theme when it is generated from the palette.
 remap='{ dotfiles.theme.overrides.vscode = r: { base = r.mantle; }; }'
-json=$(theme_json "$(extension autumn-leaves "$remap")")
+json=$(theme_json autumn-leaves "$remap")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#1c1210' ]] ||
   fail 'a role remap does not reach the generated theme'
-json=$(theme_json "$(extension yoitsu "$remap")")
+json=$(theme_json yoitsu "$remap")
 jq -e '
   .colors["editor.background"] == "#221e24" and
   .colors["gitDecoration.addedResourceForeground"] == "#d7ac8e" and

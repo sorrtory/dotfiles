@@ -5,6 +5,7 @@ let
 
   theme = config.dotfiles.theme;
   colors = theme.forApp "vscode";
+  themeFile = "${theme.dataDir}/vscode.json";
 
   # The theme extensions a palette may name. A palette carries only the
   # publisher-qualified id, because a palette file is plain data and never
@@ -89,31 +90,12 @@ let
     }];
   });
 
-  # One local extension contributing exactly one theme, always called
-  # "Dotfiles". Its body is either the native theme the palette names, taken
-  # from that extension's own `contributes.themes` rather than from a file
-  # name guessed here, or the generated one. Either way the name is rewritten,
-  # so configs/vscode/settings.json never has to change with the theme.
-  dotfilesTheme = pkgs.runCommand "vscode-extension-${extensionId}"
-    {
-      # The version and the three vscodeExt* attributes are what Nixpkgs'
-      # vscode-utils reads to write the extensions.json entry Home Manager
-      # hands the editor; without them activation fails to evaluate.
-      version = "1.0.0";
-      nativeBuildInputs = [ pkgs.jq ];
-      passthru = {
-        vscodeExtUniqueId = extensionId;
-        vscodeExtPublisher = extensionPublisher;
-        vscodeExtName = extensionName;
-      };
-      meta.description = "The Dotfiles VS Code color theme, generated from ${theme.name}";
-    }
+  # Resolve a native theme from its extension's manifest, or render the palette.
+  themeJson = pkgs.runCommand "dotfiles-vscode-theme.json"
+    { nativeBuildInputs = [ pkgs.jq ]; }
     ''
-      dir="$out/share/vscode/extensions/${extensionId}"
-      mkdir -p "$dir/themes"
-
       ${if nativePackage == null then ''
-        cp ${generatedTheme} "$dir/themes/dotfiles-color-theme.json"
+        sourceTheme=${generatedTheme}
       '' else ''
         src=${nativePackage}/share/vscode/extensions/${native.extension}
         path=$(jq -r --arg label ${lib.escapeShellArg native.theme} \
@@ -123,7 +105,7 @@ let
           jq -r '.contributes.themes[].label' "$src/package.json" >&2
           exit 1
         fi
-        cp "$src/$path" "$dir/themes/dotfiles-color-theme.json"
+        sourceTheme="$src/$path"
       ''}
 
       # The name is what VS Code lists and what settings.json selects. Reuse
@@ -139,11 +121,26 @@ let
           .colors = ((.colors // {}) + $extra[0]) |
           .tokenColors += [{ name: "Word operators", scope: $words[0], settings: { foreground: $keyword } }]
         ' \
-        "$dir/themes/dotfiles-color-theme.json" > theme.json
-      mv theme.json "$dir/themes/dotfiles-color-theme.json"
-
-      cp ${manifest} "$dir/package.json"
+        "$sourceTheme" > "$out"
     '';
+
+  # Keep the extension's store path stable across palettes. If its path changes,
+  # Home Manager rebuilds extensions.json and an open VS Code clears the selected
+  # theme when it sees the extension temporarily disappear.
+  dotfilesTheme = pkgs.runCommand "vscode-extension-${extensionId}" {
+    version = "1.0.0";
+    passthru = {
+      vscodeExtUniqueId = extensionId;
+      vscodeExtPublisher = extensionPublisher;
+      vscodeExtName = extensionName;
+    };
+    meta.description = "The Dotfiles VS Code color theme";
+  } ''
+    dir="$out/share/vscode/extensions/${extensionId}"
+    mkdir -p "$dir/themes"
+    cp ${manifest} "$dir/package.json"
+    ln -s ${lib.escapeShellArg themeFile} "$dir/themes/dotfiles-color-theme.json"
+  '';
 in
 {
   programs.vscode = {
@@ -173,9 +170,9 @@ in
       [ dotfilesTheme ] ++ lib.attrValues nativeExtensions;
   };
 
-  # VS Code reads a theme at startup and re-reads it on Reload Window, never
-  # on a file change, so this is an ordinary store extension rather than one
-  # of dotfiles.theme.liveFiles.
+  # VS Code reads the current JSON at startup and on Reload Window.
+  xdg.dataFile."dotfiles/theme/vscode.json".source = themeJson;
+
   dotfiles.theme.apps.vscode = {
     label = "VS Code";
     apply = "restart";

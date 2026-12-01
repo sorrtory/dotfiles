@@ -669,10 +669,10 @@ Transparency reaches VS Code the same way it reaches Spotify, Sublime Text
 and Obsidian: Electron never gives the window an alpha channel, so Blur my
 Shell fades it from the compositor, text included.
 
-The editor reads a theme only at startup, so a switch applies at the next
-Reload Window. VS Code's own color keys are an override of their own, which is
-merged into the contributed theme rather than written into the settings file
-the editor has to keep saving to:
+The extension reads its theme from `$XDG_DATA_HOME/dotfiles/theme/vscode.json`
+at startup and on Reload Window. Home Manager switches that file while
+keeping the extension's installation stable, so VS Code retains the selected
+theme. VS Code color overrides are merged into that JSON:
 
 ```nix
 dotfiles.theme.overrides.vscode.colorCustomizations = {
