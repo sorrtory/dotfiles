@@ -40,6 +40,8 @@ Cookies are off by default. -f / --firefox uses cookies from Firefox.
 Files land directly in the current directory, without gallery-dl's site folders.
 Use backend options for destinations:
 -P for yt-dlp, -D for gallery-dl, -d for aria2c, -O for gdown.
+Gallery videos retry unavailable fragments and fail if any remain missing.
+Rerun the same command to resume a failed download from its partial files.
 
 --spotify-meta sends a YouTube link to spotdl for Spotify tags. spotdl's
 default output is mp3; --as can select another supported audio extension.
@@ -393,6 +395,12 @@ gallery-dl)
   # Save directly into the working directory. Backend options follow later,
   # so an explicit destination or directory layout still wins.
   command=(gallery-dl --proxy "$proxy" -D .)
+  # Gallery videos use the yt-dlp Python API, which does not inherit its CLI's
+  # ten fragment retries. Retry transient segment failures, and never publish
+  # a video with missing segments. Keep partial files for a later resume.
+  # Set individual keys so native raw-options and later overrides still work.
+  command+=(-o downloader.ytdl.raw-options.fragment_retries=10
+    -o downloader.ytdl.raw-options.skip_unavailable_fragments=false)
   [[ -n $proxy ]] || command+=(-o proxy-env=false)
   case $format in
   jpg) command+=(--exec "$(converter jpg 'png|webp|bmp|tif|tiff|avif|jxl|heic|heif')") ;;

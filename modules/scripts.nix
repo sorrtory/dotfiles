@@ -33,6 +33,7 @@ let
       pkgs.coreutils
       pkgs.curl
       pkgs.deno
+      pkgs.ffmpeg
       pkgs.fzf
       pkgs.imagemagick
       pkgs.jq
