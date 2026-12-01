@@ -73,7 +73,7 @@ cp "$package/home-files/.local/share/rewaita/dark/Dotfiles gruvbox.css" "$genera
 
 # Every theme has a palette, named so that Rewaita's CLI finds it: it strips
 # the extension, replaces spaces with dashes and lowercases.
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   [[ -f "$(build "{ name = \"$theme\"; }")/home-files/.local/share/rewaita/dark/Dotfiles $theme.css" ]] ||
     fail "no generated palette for $theme"
 done
@@ -108,8 +108,8 @@ mkdir -p "$(dirname "$prefs")"
 cat >"$prefs" <<'EOF'
 { "dark-theme": "Nord 🏔️.css", "transparency": false, "sharp": true, "no-pills": true, "accent": "'red'" }
 EOF
-run_steps "$(build '{ name = "onedark"; }')" seedRewaitaPreferences
-jq -e '."dark-theme" == "Dotfiles onedark.css" and .transparency == true and
+run_steps "$(build '{ name = "yoitsu"; transparency = true; }')" seedRewaitaPreferences
+jq -e '."dark-theme" == "Dotfiles yoitsu.css" and .transparency == true and
        .accent == "'"'"'blue'"'"'" and .sharp == true and ."no-pills" == true' "$prefs" >/dev/null ||
   fail "preferences merge: $(cat "$prefs")"
 

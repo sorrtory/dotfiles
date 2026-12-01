@@ -118,9 +118,9 @@ before=$(stat -c %Y "$THEME_FILE")
 activate '{ name = "autumn-leaves"; transparency = false; }' >/dev/null
 [[ $(stat -c %Y "$THEME_FILE") == "$before" ]] || fail 'the theme was repacked without a change'
 
-for theme in gruvbox autumn-leaves onedark; do
-  if [[ $theme == onedark ]]; then
-    activate '{ name = "onedark"; transparency = false; }' >/dev/null
+for theme in gruvbox autumn-leaves yoitsu; do
+  if [[ $theme == yoitsu ]]; then
+    activate '{ name = "yoitsu"; transparency = false; }' >/dev/null
   else
     activate "{ name = \"$theme\"; }" >/dev/null
   fi
@@ -140,8 +140,8 @@ for theme in gruvbox autumn-leaves onedark; do
                      <(grep -oP '^\w+(?=:)' "$colors" | sort -u) | wc -l)
   (( missing <= 22 )) || fail "$theme: $missing keys the hand-made theme set are unset"
 
-  if [[ $theme == onedark ]]; then
-    python3 - "$colors" <<'PY' || fail 'One Dark Telegram contrast'
+  if [[ $theme == yoitsu ]]; then
+    python3 - "$colors" <<'PY' || fail 'Yoitsu Telegram contrast'
 import sys
 
 with open(sys.argv[1]) as palette:

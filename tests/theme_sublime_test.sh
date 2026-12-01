@@ -35,7 +35,7 @@ grep -qF '"color_scheme": "Dotfiles.sublime-color-scheme"' \
 [[ ! -e "$REPO_ROOT/configs/sublime-text/Terminus.sublime-settings" ]] ||
   fail 'the hand-made Terminus settings are still in the repository'
 
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   file=$(scheme "{ name = \"$theme\"; }")
   jq -e . "$file" >/dev/null || fail "$theme: the scheme is not valid JSON"
   jq -e '.name == "Dotfiles"' "$file" >/dev/null || fail "$theme: the scheme is not named Dotfiles"
@@ -71,7 +71,7 @@ jq -e '
 
 # Terminus has its own color names. The generated file supplies the normal
 # and bright ANSI sets separately, rather than repeating the bright set.
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   file=$(terminus "{ name = \"$theme\"; }")
   jq -e '.theme == "user" and (.user_theme_colors | length == 22)' "$file" >/dev/null ||
     fail "$theme: Terminus does not have its six UI colors and sixteen ANSI colors"
@@ -93,7 +93,7 @@ jq -e '.user_theme_colors.background == "#123456" and .user_theme_colors.light_r
 
 # The palette reaches it: each theme paints its own background, and an
 # override in home.nix wins.
-declare -A backgrounds=([gruvbox]='#32302f' [autumn-leaves]='#261814' [onedark]='#222633')
+declare -A backgrounds=([gruvbox]='#32302f' [autumn-leaves]='#261814' [yoitsu]='#222633')
 for theme in "${!backgrounds[@]}"; do
   got=$(jq -r '.globals.background' "$(scheme "{ name = \"$theme\"; }")")
   [[ $got == "${backgrounds[$theme]}" ]] || fail "$theme background is $got"

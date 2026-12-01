@@ -191,7 +191,7 @@ in
       default = {
         gruvbox = import ./palettes/gruvbox.nix;
         autumn-leaves = import ./palettes/autumn-leaves.nix;
-        onedark = import ./palettes/onedark.nix;
+        yoitsu = import ./palettes/yoitsu.nix;
       };
       description = ''
         Every theme there is. A palette has `roles` and `ansi`, and may add

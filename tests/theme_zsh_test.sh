@@ -34,7 +34,7 @@ sgr() { printf '\033[38;2;%d;%d;%dm' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}"; }
 # The first color zsh emitted for a prompt escape, whatever hex is behind it.
 color_of() { [[ $1 =~ $'\033'\[[0-9\;]*m ]] && printf '%s' "${BASH_REMATCH[0]}"; }
 
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   file=$(generated "{ name = \"$theme\"; }")
   zsh -n "$file" || fail "$theme: the theme file is not valid zsh"
 
@@ -55,7 +55,7 @@ done
 
 # The palette reaches the prompt: each theme draws its own caret, and the
 # branch its own brackets.
-declare -A accents=([gruvbox]='#fe8019' [autumn-leaves]='#e76d27' [onedark]='#6ebbf7')
+declare -A accents=([gruvbox]='#fe8019' [autumn-leaves]='#e76d27' [yoitsu]='#6ebbf7')
 for theme in "${!accents[@]}"; do
   file=$(generated "{ name = \"$theme\"; }")
   prompt=$(rendered "$file" PROMPT)
@@ -68,7 +68,7 @@ done
 # The branch and the marker that says the tree is dirty have to be told apart
 # in every palette, which rules out any role a palette is free to collapse
 # into the second accent: autumn-leaves makes its warning that same copper.
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   file=$(generated "{ name = \"$theme\"; }")
   branch=$(color_of "$(rendered "$file" ZSH_THEME_GIT_PROMPT_PREFIX)")
   dirty=$(color_of "$(rendered "$file" ZSH_THEME_GIT_PROMPT_DIRTY)")

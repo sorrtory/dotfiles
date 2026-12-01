@@ -37,23 +37,24 @@ report() {
     timeout 120 nvim --headless -c 'lua
       local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
       local comment = vim.api.nvim_get_hl(0, { name = "Comment" })
+      local string_hl = vim.api.nvim_get_hl(0, { name = "String" })
       io.write(table.concat({
         vim.g.colors_name or "none",
         tostring(vim.g.transparent_enabled),
         normal.bg and string.format("#%06x", normal.bg) or "none",
         comment.fg and string.format("#%06x", comment.fg) or "none",
+        string_hl.fg and string.format("#%06x", string_hl.fg) or "none",
       }, " "))' -c qa 2>/dev/null
 }
 
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   for transparency in true false; do
     install -m 644 "$(theme_file "{ name = \"$theme\"; transparency = $transparency; }")" \
       "$TEST_ROOT/data/dotfiles/theme/nvim.lua"
-    read -r scheme transparent background comment <<<"$(report)"
+    read -r scheme transparent background comment string_color <<<"$(report)"
 
     case $theme in
       gruvbox) want_scheme=gruvbox ;;
-      onedark) want_scheme=onedark ;;
       # A theme with no plugin of its own is drawn from the palette.
       *) want_scheme=dotfiles ;;
     esac
@@ -68,9 +69,9 @@ for theme in gruvbox autumn-leaves onedark; do
     else
       [[ $background != none ]] ||
         fail "$theme: opaque, but Normal has no background"
-      if [[ $theme == onedark ]]; then
-        [[ $background == '#222633' && $comment == '#96a2b7' ]] ||
-          fail "One Dark: expected the palette's background and comment, got $background and $comment"
+      if [[ $theme == yoitsu ]]; then
+        [[ $background == '#222633' && $comment == '#96a2b7' && $string_color == '#d7ac8e' ]] ||
+          fail "Yoitsu: unexpected background, comment, or string colors: $background $comment $string_color"
       fi
     fi
   done
@@ -107,13 +108,13 @@ opaque_surfaces=$(surfaces)
 # An override in home.nix reaches the highlight it names, whichever theme is
 # active: the plugins take it through their own override option, and the
 # generated colorscheme through the same table.
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   install -m 644 "$(theme_file "{
     name = \"$theme\";
     transparency = false;
     overrides.neovim = { highlights.Comment = { fg = \"#ff00ff\"; italic = false; }; };
   }")" "$TEST_ROOT/data/dotfiles/theme/nvim.lua"
-  read -r _ _ _ comment <<<"$(report)"
+  read -r _ _ _ comment _ <<<"$(report)"
   [[ $comment == "#ff00ff" ]] || fail "$theme: overridden Comment is $comment"
 done
 

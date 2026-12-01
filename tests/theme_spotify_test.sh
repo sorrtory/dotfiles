@@ -24,7 +24,7 @@ slots=(
   notification-error misc highlight highlight-elevated
 )
 
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   got=$(scheme "$theme")
   for slot in "${slots[@]}"; do
     value=$(jq -r --arg s "$slot" '.[$s] // ""' <<<"$got")
@@ -38,8 +38,8 @@ done
 # Each theme is its own scheme, and the window follows the palette's base.
 [[ $(scheme gruvbox | jq -r '.main') == 282828 ]] ||
   fail "gruvbox's main is not the palette's base"
-[[ $(scheme onedark | jq -r '.main') == 222633 ]] ||
-  fail "onedark's main is not the palette's base"
+[[ $(scheme yoitsu | jq -r '.main') == 222633 ]] ||
+  fail "yoitsu's main is not the palette's base"
 [[ $(scheme autumn-leaves | jq -r '.main') == 261814 ]] ||
   fail "autumn-leaves' main is not the palette's base"
 

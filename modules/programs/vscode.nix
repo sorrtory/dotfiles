@@ -27,16 +27,13 @@ let
   # escape hatch `highlights` is for Neovim. They are merged into the theme
   # the local extension contributes, which is the one place that can hold
   # them without rewriting the operator's live settings.json.
-  generatedThemeJson = import ../theme/vscode-theme.nix { inherit lib colors; };
-  colorCustomizations =
-    lib.optionalAttrs (native != null && (native.paletteWorkbench or false))
-      (builtins.fromJSON generatedThemeJson).colors
-    // (colors.colorCustomizations or { });
+  colorCustomizations = colors.colorCustomizations or { };
   customizationsJson = pkgs.writeText "vscode-color-customizations.json"
     (builtins.toJSON colorCustomizations);
 
   # A theme the palette draws itself, for a palette with no native extension.
-  generatedTheme = pkgs.writeText "dotfiles-color-theme.json" generatedThemeJson;
+  generatedTheme = pkgs.writeText "dotfiles-color-theme.json"
+    (import ../theme/vscode-theme.nix { inherit lib colors; });
 
   # Word operators read as keywords in every palette, including native
   # themes. Match grammar scopes rather than logical operators globally:

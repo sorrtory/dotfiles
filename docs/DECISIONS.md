@@ -223,7 +223,7 @@ formats. A palette may override colors for one app, and an operator override in
 `home.nix` wins over it. Stable theme names in application preferences keep a
 switch to `home-manager switch`; `dotfiles.theme.transparency` independently
 turns surface alpha on or off. The three dark palettes are gruvbox,
-autumn-leaves and onedark. Stylix is not used because it would compete with
+autumn-leaves and yoitsu. Stylix is not used because it would compete with
 Rewaita's GNOME ownership and the native editor themes and would not preserve
 the per-app override model.
 

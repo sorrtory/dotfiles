@@ -431,7 +431,7 @@ profile or erase its historical caches.
 ### Themes
 
 Two settings in `home.nix` choose the look of every themed app:
-`dotfiles.theme.name` — `gruvbox`, `autumn-leaves` or `onedark`, one palette
+`dotfiles.theme.name` — `gruvbox`, `autumn-leaves` or `yoitsu`, one palette
 file each under `modules/theme/palettes/` — and `dotfiles.theme.transparency`.
 A switch is a Nix change, not a runtime command: edit either and re-activate.
 
@@ -560,8 +560,9 @@ divergences are written down in the palette file that makes them.
 - **gruvbox** — surfaces and text from Rewaita's Gruvbox Medium, so the
   desktop keeps the look it had before there was a palette; terminal colors
   from Gruvbox's own 16.
-- **onedark** — surfaces and text from Rewaita's One Dark, with One Dark
-  Pro's editor background and its terminal colors.
+- **yoitsu** — blue-gray surfaces and icy highlights from the snowy forest
+  wallpaper, with pale amber, dusty lilac and brown-black drawn from Holo.
+  The palette grew out of One Dark.
 - **autumn-leaves** — ours: Gruvbox's structure in the colors of the
   wallpaper it is named after. Red-brown surfaces rather than neutral grays,
   a pastel cream text, copper and maple accents, and more contrast than
@@ -632,12 +633,10 @@ native font setting.
 
 #### Neovim
 
-A theme names the plugin that carries it — gruvbox.nvim for gruvbox,
-onedark.nvim for onedark — and gets the palette through that plugin's own
-override option. A theme that names none, as autumn-leaves does, is drawn from
-the palette by `configs/nvim/colors/dotfiles.lua`, which is where to adjust
-how a generated colorscheme looks. Both plugins stay installed either way, so
-switching is a restart rather than an install.
+Gruvbox uses gruvbox.nvim and supplies colors through the plugin's override
+option. Autumn Leaves and Yoitsu draw their colorschemes through
+`configs/nvim/colors/dotfiles.lua`. The Gruvbox and One Dark plugins stay
+installed, so switching only needs a restart.
 
 Transparency comes from transparent.nvim, set from the switch before the
 plugin loads so its remembered state cannot win at startup; `:TransparentToggle`
@@ -656,13 +655,11 @@ in onedark rather than failing.
 The editor always runs the theme called "Dotfiles", which is what
 `configs/vscode/settings.json` selects and what never changes. Behind the name
 is a small local extension Home Manager builds and links in: for a theme that
-names a native extension it is that extension's own theme, renamed — Gruvbox
-Dark Hard for gruvbox, One Dark Pro for onedark, both taken from the
-extension's `contributes.themes` rather than a file name guessed here — and
-for a theme that names none, as autumn-leaves does, it is drawn from the
-palette by `modules/theme/vscode-theme.nix`. Both upstream extensions stay
-installed, so they can also be selected directly, and extensions installed by
-hand are untouched.
+names a native extension it loads its theme from the extension's
+`contributes.themes` and renames it. Gruvbox uses Gruvbox Dark Hard. Autumn
+Leaves and Yoitsu are drawn from their palettes by
+`modules/theme/vscode-theme.nix`. Gruvbox and One Dark Pro also remain
+available to select directly.
 
 The generated theme gives Markdown headings the same four palette-derived
 steps as Neovim and Sublime, with quieter links, inline code, quotes and list

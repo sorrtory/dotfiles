@@ -28,7 +28,7 @@ theme_for() {
 
 # Every theme builds, both ways.
 installables=()
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   for transparency in true false; do
     installables+=("$(home "$(themed "{ name = \"$theme\"; transparency = $transparency; }")").activationPackage")
   done
@@ -76,11 +76,11 @@ grep -q 'override for "weztrem", which is not a themed app' "$TEST_ROOT/eval.err
 
 # Operator overrides: a remap follows the theme, a hex pins one value, and
 # the theme's own values are kept elsewhere.
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   colors=$(theme_for "{ name = \"$theme\"; overrides.wezterm = r: { base = r.mantle; }; }")
   jq -e '.base == .mantle' <<<"$colors" >/dev/null || fail "$theme: remap did not follow the theme"
 done
-colors=$(theme_for '{ name = "onedark"; transparency = true; overrides.wezterm = { accent = "#123456"; alpha.window = 0.5; }; }')
+colors=$(theme_for '{ name = "yoitsu"; transparency = true; overrides.wezterm = { accent = "#123456"; alpha.window = 0.5; }; }')
 jq -e '.accent == "#123456" and .alpha.window == 0.5 and .alpha.popup == 0.9 and .text == "#d4d9e2"' \
   <<<"$colors" >/dev/null || fail "hex override: $colors"
 colors=$(theme_for '{ transparency = false; overrides.wezterm = { alpha.window = 0.5; }; }')
@@ -127,6 +127,13 @@ jq -e '
   .scheme.ansi == ["#402a21","#f54e35","#b6c62d","#f3a727","#b18355","#d7676a","#87c64b","#f4d8ac"] and
   .scheme.brights[4] == "#c99b66" and .scheme.brights[5] == "#ef8b7e"
 ' <<<"$out" >/dev/null || fail "autumn-leaves WezTerm: $out"
+
+# Programs that emit ANSI green get Yoitsu's amber in both intensities.
+out=$(wezterm_scheme "$(theme_for '{ name = "yoitsu"; }')")
+jq -e '
+  .name == "Dotfiles" and .scheme.background == "#222633" and
+  .scheme.ansi[2] == "#d7ac8e" and .scheme.brights[2] == "#efd0b1"
+' <<<"$out" >/dev/null || fail "Yoitsu WezTerm: $out"
 
 # No theme file: the bundled scheme, not an error.
 rm -f "$TEST_ROOT/data/dotfiles/theme/wezterm.lua"

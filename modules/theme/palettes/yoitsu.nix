@@ -1,0 +1,84 @@
+# Adapted from One Dark. The forest in yoitsu.jpg sets the blue-gray surfaces
+# and icy highlights.
+# Holo's coat, hair and sash add brown-black, pale amber and muted violet.
+let
+  roles = {
+    base = "#222633";
+    mantle = "#221e24";
+    surface = "#30374b";
+    overlay = "#3e455d";
+    text = "#d4d9e2";
+    subtext = "#aab4c4";
+    muted = "#96a2b7";
+    accent = "#6ebbf7";
+    accent2 = "#9dcfff";
+    error = "#e38a97";
+    warning = "#dfba78";
+    success = "#d7ac8e";
+    info = "#92bbc7";
+  };
+in
+{
+  inherit roles;
+
+  assets = {
+    gnomeAccent = "blue";
+    iconTheme = "Yaru-blue-dark";
+  };
+
+  overrides = {
+    neovim = colors: {
+      highlights = {
+        Constant.fg = colors.magenta;
+        Boolean.fg = colors.magenta;
+        Number.fg = colors.magenta;
+        Float.fg = colors.magenta;
+      };
+    };
+
+    obsidian = colors: {
+      variables = {
+        inline-title-color = "#8baecc";
+        h1-color = "#8baecc";
+        h2-color = "#8aa7c2";
+        h3-color = "#a9a0bb";
+        h4-color = "#91a7b5";
+        text-on-accent = colors.base;
+      };
+    };
+
+    # Sublime uses error and warning for common syntax such as keywords,
+    # types and functions. Use softer shades for these repeated colors.
+    sublime-text = colors: {
+      error = "#ce9aa8";
+      warning = "#cfb38b";
+      accent2 = colors.magenta;
+    };
+
+    # Telegram uses accent for fills behind white labels and accent2 for
+    # link text. Its outgoing selection mixes the info color into the fill.
+    telegram = {
+      accent = "#244b74";
+      info = "#4d92a3";
+    };
+  };
+
+  ansi = {
+    black = roles.overlay;
+    red = roles.error;
+    green = roles.success;
+    yellow = roles.warning;
+    blue = roles.accent;
+    magenta = "#bca8d0";
+    cyan = roles.info;
+    white = roles.text;
+    brightBlack = roles.muted;
+    brightRed = "#ef9eab";
+    brightGreen = "#efd0b1";
+    brightYellow = "#efd29b";
+    brightBlue = roles.accent2;
+    brightMagenta = "#dbc8e9";
+    brightCyan = "#b4d7e3";
+    brightWhite = "#eef2fa";
+  };
+}

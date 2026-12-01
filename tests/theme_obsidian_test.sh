@@ -43,7 +43,7 @@ wanted=$(git -C "$REPO_ROOT" show 6f3e418^:configs/obsidian/autumn-glass/theme.c
   grep -oP '^\s*--\K[a-z0-9-]+' | sort -u)
 [[ -n $wanted ]] || fail 'cannot read the hand-made theme from git to compare against'
 
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   mapfile -t built < <(files "$theme")
   css=$(stylesheet "${built[@]}")
   grep -q '^\.theme-dark {' "$css" || fail "$theme: the stylesheet does not scope to .theme-dark"
@@ -57,8 +57,7 @@ for theme in gruvbox autumn-leaves onedark; do
       fail "$theme: \"$value\" is not a color Obsidian can read"
   done < <(grep -oP '^\s*--[a-z0-9-]+:\s*\K[^;]+' "$css")
 
-  # The Markdown heading ramp uses the same four palette-derived shades as
-  # the other generated editors; the two rarely used levels share muted.
+  # The first four headings are distinct, and the two deepest share muted.
   mapfile -t headings < <(sed -nE 's/^  --h[1-6]-color: (#[0-9a-f]{6});$/\1/p' "$css")
   [[ ${#headings[@]} == 6 ]] || fail "$theme: missing heading colors"
   [[ $(printf '%s\n' "${headings[@]:0:4}" | sort -u | wc -l) == 4 ]] ||
@@ -68,6 +67,9 @@ for theme in gruvbox autumn-leaves onedark; do
   if [[ $theme == autumn-leaves ]]; then
     [[ ${headings[*]} == '#d84630 #e97937 #e79e26 #8ec853 #b68a68 #b68a68' ]] ||
       fail 'autumn-leaves: headings differ from the shared Markdown ramp'
+  elif [[ $theme == yoitsu ]]; then
+    [[ ${headings[0]} == '#8baecc' ]] && grep -q '^  --inline-title-color: #8baecc;$' "$css" ||
+      fail 'yoitsu: the top-level heading and note title should both be blue'
   fi
 done
 

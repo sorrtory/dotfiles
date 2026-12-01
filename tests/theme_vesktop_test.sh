@@ -117,7 +117,7 @@ if unknown:
 PY
 }
 
-for theme in gruvbox autumn-leaves onedark; do
+for theme in gruvbox autumn-leaves yoitsu; do
   stylesheet "$theme" >"$work/$theme.css"
   css=$(cat "$work/$theme.css")
 

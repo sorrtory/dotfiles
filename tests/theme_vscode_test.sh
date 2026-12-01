@@ -52,15 +52,15 @@ for want in dotfiles.dotfiles-theme jdinhlife.gruvbox zhuangtongfa.material-them
     fail "extensions do not include $want: ${ids[*]}"
 done
 
-# Gruvbox uses the native background. Autumn Leaves and One Dark use the
-# palette's base, including when One Dark loads the native syntax colors.
+# Gruvbox uses the native background. Autumn Leaves and Yoitsu use the
+# palette's base and generate their syntax colors from it.
 declare -A want_background=(
   [gruvbox]='#1d2021'
-  [onedark]='#222633'
+  [yoitsu]='#222633'
   [autumn-leaves]='#261814'
 )
 
-for theme in gruvbox onedark autumn-leaves; do
+for theme in gruvbox yoitsu autumn-leaves; do
   ext=$(extension "$theme")
   manifest="$ext/share/vscode/extensions/dotfiles.dotfiles-theme/package.json"
   json=$(theme_json "$ext")
@@ -184,13 +184,16 @@ json=$(theme_json "$(extension autumn-leaves "$override")")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#123456' ]] ||
   fail 'an override does not reach the generated theme'
 
-# A role remap follows the theme, including native syntax with palette colors.
+# A role remap follows the theme when it is generated from the palette.
 remap='{ dotfiles.theme.overrides.vscode = r: { base = r.mantle; }; }'
 json=$(theme_json "$(extension autumn-leaves "$remap")")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#1c1210' ]] ||
   fail 'a role remap does not reach the generated theme'
-json=$(theme_json "$(extension onedark "$remap")")
-jq -e '.colors["editor.background"] == "#1b1f2c" and .colors["editor.foreground"] == "#d4d9e2"' "$json" >/dev/null ||
-  fail 'One Dark workbench does not follow the palette'
+json=$(theme_json "$(extension yoitsu "$remap")")
+jq -e '
+  .colors["editor.background"] == "#221e24" and
+  .colors["gitDecoration.addedResourceForeground"] == "#d7ac8e" and
+  any(.tokenColors[]; (.scope | type) == "array" and (.scope | index("string")) and .settings.foreground == "#d7ac8e")
+' "$json" >/dev/null || fail 'Yoitsu workbench or syntax does not follow the palette'
 
 printf 'theme VS Code tests passed\n'
