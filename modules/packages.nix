@@ -8,6 +8,17 @@
 }:
 
 let
+  # Keep standard library sources discoverable by rust-analyzer through
+  # this compiler's sysroot so projects can still select another toolchain.
+  rustSysroot = pkgs.symlinkJoin {
+    name = "rust-sysroot-${pkgs.rustc.version}";
+    paths = [ pkgs.rustc.unwrapped ];
+    postBuild = ''
+      mkdir -p "$out/lib/rustlib/src/rust"
+      ln -s ${pkgs.rustPlatform.rustLibSrc} "$out/lib/rustlib/src/rust/library"
+    '';
+  };
+
   # Toolchains that install and update themselves under $HOME rather than
   # through Nix: juliaup manages the Julia versions it puts in .juliaup/bin,
   # and the Flutter SDK is a git checkout whose bin/ carries both `flutter`
@@ -150,7 +161,7 @@ in
     # store-only search path that no longer leaks into it.
 
     ripgrep
-    rustc
+    (rustc.override { sysroot = rustSysroot; })
 
     # For bash-language-server, which Neovim's bashls runs and which reports
     # diagnostics only when shellcheck is on PATH, and for checking scripts by
