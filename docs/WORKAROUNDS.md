@@ -213,7 +213,9 @@ user environment can build.
 
 We replace the old path in the package's `postPatch` with the new Linux x64
 path, preserving the replacement with Nixpkgs' ripgrep and the rest of the
-stable package. An assertion makes a changed builder require review.
+stable package. The override applies only to 1.144.0. The 1.119.0
+archive still contains the original path. An assertion makes a changed
+builder for 1.144.0 require review.
 
 **Removed when** the stable builder handles `ripgrep-universal` itself: delete
 the override and this entry together, then build the activation package.
