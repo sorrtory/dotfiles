@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         Dotfiles page styling
 @namespace    dotfiles/firefox
-@version      1.0.0
+@version      1.0.2
 @description  Transparent page surfaces using the dotfiles theme palette.
 ==/UserStyle== */
 
@@ -305,6 +305,32 @@ body {
  * variables are stable enough to target; the few utility-class selectors
  * below are the only way to reach those elements and go stale first. */
 @-moz-document domain(chatgpt.com) {
+  /* ChatGPT redeclares tokens inside theme scopes. Set them on each element
+   * so menus, message bubbles and controls use the same palette as the glass.
+   * Keep the explicit transparent shell layers below. */
+  * {
+    --main-surface-primary: var(--dotfiles-base) !important;
+    --main-surface-secondary: var(--dotfiles-surface) !important;
+    --main-surface-tertiary: var(--dotfiles-overlay) !important;
+    --sidebar-surface-primary: var(--dotfiles-mantle) !important;
+    --sidebar-surface-secondary: var(--dotfiles-surface) !important;
+    --sidebar-surface-tertiary: var(--dotfiles-overlay) !important;
+    --surface-primary: var(--dotfiles-base) !important;
+    --surface-secondary: var(--dotfiles-surface) !important;
+    --surface-tertiary: var(--dotfiles-overlay) !important;
+    --bg-primary: var(--dotfiles-base) !important;
+    --bg-secondary: var(--dotfiles-surface) !important;
+    --bg-tertiary: var(--dotfiles-overlay) !important;
+    --text-primary: var(--dotfiles-text) !important;
+    --text-secondary: var(--dotfiles-subtext) !important;
+    --text-tertiary: var(--dotfiles-muted) !important;
+    --text-quaternary: var(--dotfiles-muted) !important;
+    --text-accent: var(--dotfiles-accent) !important;
+    --border-light: color-mix(in srgb, var(--dotfiles-muted) 25%, transparent) !important;
+    --border-medium: color-mix(in srgb, var(--dotfiles-muted) 45%, transparent) !important;
+    --border-heavy: var(--dotfiles-muted) !important;
+  }
+
   html,
   body,
   #root,
@@ -314,6 +340,12 @@ body {
   [data-app-shell-main-content-layout],
   [class*="MainContentViewport"] {
     background: transparent !important;
+  }
+
+  /* A single canvas supplies the opaque palette; nested shell layers above
+   * stay clear so they do not stack fills in transparent mode. */
+  html {
+    background: var(--dotfiles-page-background, transparent) !important;
   }
 
   /* Sidebar: the docked left panel (aside.app-shell-left-panel), its
@@ -328,8 +360,8 @@ body {
   .sidebar-navigation,
   [data-app-navigation-rail],
   #stage-slideover-sidebar {
-    --sidebar-surface-primary: transparent !important;
-    background: transparent !important;
+    --sidebar-surface-primary: var(--dotfiles-sidebar-background, transparent) !important;
+    background: var(--dotfiles-sidebar-background, transparent) !important;
   }
 
   /* Top bar. The Chat/Work switch paints two stacked fills; its selected
@@ -418,10 +450,9 @@ body {
   [class*="CodeBlock-"] > [data-markdown-copy="code-block"],
   [class*="ComposerLayoutBody-"],
   [class*="ComposerModeSurface-"] {
-    background: color-mix(
-      in srgb,
-      var(--dotfiles-surface) 80%,
-      transparent
+    background: var(
+      --dotfiles-glass-background,
+      color-mix(in srgb, var(--dotfiles-surface) 80%, transparent)
     ) !important;
     backdrop-filter: blur(32px) saturate(160%) !important;
     border: 1px solid color-mix(in srgb, currentColor 12%, transparent) !important;
