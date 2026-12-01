@@ -264,7 +264,7 @@
   historyScrollBgOver = mix "surface" "accent2" 0.45 "6b";
   msgInBg = color "surface" "c8";
   msgInBgSelected = mix "base" "accent" 0.75 "d4";
-  msgOutBg = mix "mantle" "muted" 0.4 "c5";
+  msgOutBg = color "outgoingBubble" "c5";
   msgOutBgSelected = mix "overlay" "info" 0.55 "d9";
   msgSelectOverlay = mix "accent" "accent2" 0.35 "3f";
   msgStickerOverlay = mix "accent" "accent2" 0.35 "60";
@@ -278,7 +278,7 @@
   msgOutShadowSelected = mix "overlay" "accent" 0.8 "00";
   msgInDateFg = mix "subtext" "muted" 0.15 "ff";
   msgInDateFgSelected = mix "accent2" "white" 0.85 "ff";
-  msgOutDateFg = mix "text" "muted" 0.65 "ff";
+  msgOutDateFg = mix "text" "muted" 0.6 "ff";
   msgOutDateFgSelected = mix "accent2" "white" 0.85 "ff";
   msgServiceFg = ref "windowFgActive";
   msgServiceBg = mix "base" "muted" 0.2 "a8";

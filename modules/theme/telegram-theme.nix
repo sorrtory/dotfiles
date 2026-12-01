@@ -16,7 +16,11 @@ colors:
 let
   inherit (import ./color.nix { inherit lib; }) mix;
 
-  named = colors // { white = "#ffffff"; black = "#000000"; };
+  named = colors // {
+    white = "#ffffff";
+    black = "#000000";
+    outgoingBubble = colors.outgoingBubble or (mix colors.mantle colors.muted 0.4);
+  };
   hex = name: named.${name} or (throw "telegram-keys.nix: no color named \"${name}\"");
 
   opaque = colors.alpha.window >= 1.0;

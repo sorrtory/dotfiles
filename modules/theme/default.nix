@@ -75,7 +75,7 @@ let
   # does nothing. `source` says which layer wrote it.
   checkedOverride = source: app: produced:
     let
-      colorKeys = requiredRoles ++ requiredAnsi;
+      colorKeys = requiredRoles ++ requiredAnsi ++ lib.optional (app == "telegram") "outgoingBubble";
       own = extraKeys.${app} or [ ];
       known = colorKeys ++ [ "alpha" ] ++ own;
       given = lib.attrNames produced;
@@ -177,6 +177,7 @@ in
         keys — `highlights` for Neovim, `colorCustomizations` for VS Code,
         `scheme` for Spotify, `variables` for Obsidian and Vesktop. Anything
         else is an evaluation error rather than a line that does nothing.
+        Telegram also accepts an `outgoingBubble` color for sent messages.
 
         What it cannot check is whether the app's translator reads the role at
         all: `modules/theme/<app>-*.nix` writes one app's format out of the

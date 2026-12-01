@@ -141,6 +141,8 @@ for theme in gruvbox autumn-leaves yoitsu; do
   (( missing <= 22 )) || fail "$theme: $missing keys the hand-made theme set are unset"
 
   if [[ $theme == yoitsu ]]; then
+    grep -qx 'msgOutBg: #384963;' "$colors" ||
+      fail 'Yoitsu: sent messages do not use the blue-slate fill'
     python3 - "$colors" <<'PY' || fail 'Yoitsu Telegram contrast'
 import sys
 

@@ -60,6 +60,7 @@ in
     telegram = {
       accent = "#244b74";
       info = "#4d92a3";
+      outgoingBubble = "#384963";
     };
   };
 
