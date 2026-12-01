@@ -74,6 +74,16 @@ in
   dotfiles.theme.liveFiles."${config.xdg.configHome}/sublime-text/Packages/User/Dotfiles.sublime-color-scheme" =
     pkgs.writeText "Dotfiles.sublime-color-scheme"
       (import ../theme/sublime-scheme.nix { inherit lib; } (theme.forApp "sublime-text"));
+  # Adaptive uses layer 2 for the scheme's accent on the tab edge. Show it
+  # for the selected tab while keeping Adaptive's own dirty and Git marks.
+  dotfiles.theme.liveFiles."${config.xdg.configHome}/sublime-text/Packages/User/Adaptive.sublime-theme" =
+    pkgs.writeText "Adaptive.sublime-theme" (builtins.toJSON (lib.optionals (theme.name == "yoitsu") [
+      {
+        class = "tab_control";
+        attributes = [ "selected" "!dirty" "!added" "!deleted" ];
+        "layer2.opacity" = 0.85;
+      }
+    ]));
   dotfiles.theme.apps.sublime-text = {
     label = "Sublime Text";
     apply = "live";

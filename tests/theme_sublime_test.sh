@@ -101,4 +101,13 @@ done
 got=$(jq -r '.globals.caret' "$(scheme '{ overrides.sublime-text = { accent = "#123456"; }; }')")
 [[ $got == '#123456' ]] || fail "an override did not reach the scheme: caret is $got"
 
+adaptive=$(nix build --impure --no-link --print-out-paths --expr "
+  ((builtins.getFlake \"$REPO_ROOT\").homeConfigurations.z.extendModules {
+    modules = [ ({ lib, ... }: { dotfiles.theme.name = lib.mkForce \"yoitsu\"; }) ];
+  }).config.dotfiles.theme.liveFiles.\"$HOME/.config/sublime-text/Packages/User/Adaptive.sublime-theme\"" 2>/dev/null) ||
+  fail 'Adaptive tab customization does not build'
+jq -e 'any(.[]; .class == "tab_control" and
+  .attributes == ["selected", "!dirty", "!added", "!deleted"] and ."layer2.opacity" > 0)' "$adaptive" >/dev/null ||
+  fail 'Yoitsu does not show the accent edge on the selected tab'
+
 printf 'theme Sublime tests passed\n'

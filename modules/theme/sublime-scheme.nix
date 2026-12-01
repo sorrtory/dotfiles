@@ -103,7 +103,7 @@ builtins.toJSON {
     (rule "markup.inserted" { foreground = success; })
     (rule "markup.deleted" { foreground = error; })
     (rule "markup.changed" { foreground = accent; })
-    (rule "invalid" { foreground = text; background = error; })
+    (rule "invalid" { foreground = base; background = error; })
     (rule "invalid.deprecated" { foreground = base; background = accent; })
   ];
 }
