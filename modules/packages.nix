@@ -113,6 +113,7 @@ in
     imagemagick
     jdk21
     jq
+    just
     keepassxc
 
     lazydocker
