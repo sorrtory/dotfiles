@@ -79,7 +79,7 @@ builtins.toJSON {
     (rule "entity.name.section, markup.heading" { foreground = accent; font_style = "bold"; })
     (rule "markup.bold" { font_style = "bold"; })
     (rule "markup.italic" { font_style = "italic"; })
-    (rule "markup.underline.link, markup.link" { foreground = accent2; })
+    (rule "markup.underline.link, markup.link" { foreground = colors.link or accent2; })
     (rule "markup.quote" { foreground = muted; font_style = "italic"; })
     (rule "markup.strikethrough.markdown-gfm" { foreground = muted; })
     (rule "markup.list punctuation.definition.list_item" { foreground = subtext; })
@@ -90,10 +90,9 @@ builtins.toJSON {
     (rule "markup.heading.3.markdown, markup.heading.3.markdown entity.name.section.markdown" { foreground = builtins.elemAt heading 2; font_style = "bold"; })
     (rule "markup.heading.4.markdown, markup.heading.4.markdown entity.name.section.markdown" { foreground = builtins.elemAt heading 3; font_style = "bold"; })
     (rule "markup.heading.5.markdown, markup.heading.5.markdown entity.name.section.markdown, markup.heading.6.markdown, markup.heading.6.markdown entity.name.section.markdown" { foreground = muted; font_style = "bold"; })
-    # Link labels read like prose; the underline marks the destination. The
-    # URL and surrounding Markdown punctuation recede from the sentence.
-    (rule "meta.link.inline.description.markdown, meta.link.reference.description.markdown, meta.link.reference.literal.description.markdown" { foreground = text; font_style = "underline"; })
-    (rule "markup.underline.link.markdown" { foreground = muted; font_style = "underline"; })
+    # Keep both the link label and its URL underlined.
+    (rule "meta.link.inline.description.markdown, meta.link.reference.description.markdown, meta.link.reference.literal.description.markdown" { foreground = colors.link or text; font_style = "underline"; })
+    (rule "markup.underline.link.markdown" { foreground = colors.linkDestination or colors.link or muted; font_style = "underline"; })
     (rule "punctuation.definition.link.markdown, punctuation.definition.metadata.markdown" { foreground = overlay; })
     (rule "markup.raw.inline.markdown" { foreground = warning; })
     (rule "markup.raw.code-fence" { background = surface; })

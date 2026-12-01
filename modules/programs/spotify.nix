@@ -4,6 +4,7 @@ let
   spicePkgs = spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
 
   theme = config.dotfiles.theme;
+  colors = theme.forApp "spotify";
 
   # Spotify needs only TCP, so like Obsidian it takes the local HTTP proxy
   # rather than the VPN. Its Chromium shell honours the flag, which scopes the
@@ -33,7 +34,7 @@ in
     # at activation, so a switch shows up at the next launch.
     colorScheme = "custom";
     customColorScheme =
-      import ../theme/spotify-scheme.nix { inherit lib; } (theme.forApp "spotify");
+      import ../theme/spotify-scheme.nix { inherit lib; } colors;
 
     # Spotify fills the square behind circular artist images with tab-active,
     # leaving accent-coloured corners around them. Keep the image wrapper clear.
@@ -42,6 +43,14 @@ in
       additionalCss = ''
         .main-cardImage-imageWrapper {
           background-color: transparent;
+        }
+      '' + lib.optionalString (colors ? link) ''
+        a:any-link:not([role="button"]) {
+          color: ${colors.link};
+        }
+
+        a:any-link:not([role="button"]):is(:hover, :focus-visible) {
+          color: ${colors.linkHover or colors.link};
         }
       '';
     };

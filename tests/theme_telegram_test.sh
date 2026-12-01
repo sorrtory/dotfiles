@@ -162,7 +162,7 @@ for direction in ("In", "Out"):
     for state in ("", "Selected"):
         key = f"historyLink{direction}Fg{state}"
         red, green, blue = rgb(key)
-        assert blue > green > red, f"{key} is not blue"
+        assert blue > red > green, f"{key} is not lilac"
         foreground = luminance((red, green, blue))
         background = luminance(rgb(f"msg{direction}Bg{state}"))
         contrast = (foreground + 0.05) / (background + 0.05)

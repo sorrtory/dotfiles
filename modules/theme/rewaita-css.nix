@@ -116,3 +116,12 @@ in
     background-color: rgba(0, 0, 0, 0);
   }
 ''
++ lib.optionalString (colors ? link) ''
+  link, link:visited, button.link, button.link:visited {
+    color: ${colors.link};
+  }
+
+  link:hover, button.link:hover {
+    color: ${colors.linkHover or colors.link};
+  }
+''

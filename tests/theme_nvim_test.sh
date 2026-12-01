@@ -180,7 +180,7 @@ markdown_colors() {
       for _, capture in ipairs({
         '@markup.heading.1', '@markup.heading.2', '@markup.heading.3',
         '@markup.heading.4', '@markup.link.label', '@markup.quote',
-        '@markup.raw', '@markup.list',
+        '@markup.raw', '@markup.list', '@markup.link.url',
       }) do
         local group = lang[capture] and (capture .. '.' .. lang[capture])
         local hl = group and vim.api.nvim_get_hl(0, { name = group, link = false }) or {}
@@ -194,6 +194,7 @@ markdown_colors() {
 declare -A seen_color=()
 for pair in $(markdown_colors); do
   capture=${pair%%=*}
+  [[ $capture != '@markup.link.url' ]] || continue
   color=${pair#*=}
   [[ $color != uncaptured ]] ||
     fail "markdown: nothing in the buffer is captured as $capture"
@@ -205,5 +206,11 @@ for pair in $(markdown_colors); do
 done
 (( ${#seen_color[@]} == 8 )) ||
   fail "markdown: expected 8 distinct colors, got ${#seen_color[@]}"
+
+install -m 644 "$(theme_file '{ name = "yoitsu"; transparency = false; }')" \
+  "$TEST_ROOT/data/dotfiles/theme/nvim.lua"
+markdown=$(markdown_colors)
+[[ $markdown == *'@markup.link.label=#bca8d0'* && $markdown == *'@markup.link.url=#96a2b7'* ]] ||
+  fail "Yoitsu Markdown should use lilac labels and muted destinations: $markdown"
 
 printf 'theme Neovim tests passed\n'

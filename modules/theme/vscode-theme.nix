@@ -63,7 +63,7 @@ builtins.toJSON {
     "editorWarning.foreground" = warning;
     "editorInfo.foreground" = info;
     "editorCodeLens.foreground" = muted;
-    "editorLink.activeForeground" = accent;
+    "editorLink.activeForeground" = colors.linkHover or colors.link or accent;
 
     # Bracket pairs walk the hues the palette names, so nesting reads as
     # color rather than as shades of one.
@@ -214,8 +214,8 @@ builtins.toJSON {
     "problemsWarningIcon.foreground" = warning;
     "problemsInfoIcon.foreground" = info;
 
-    "textLink.foreground" = accent;
-    "textLink.activeForeground" = accent2;
+    "textLink.foreground" = colors.link or accent;
+    "textLink.activeForeground" = colors.linkHover or colors.link or accent2;
     "textPreformat.foreground" = brightCyan;
     "breadcrumb.foreground" = muted;
     "breadcrumb.focusForeground" = text;
@@ -247,12 +247,12 @@ builtins.toJSON {
     (rule [ "heading.5.markdown entity.name.section.markdown" "heading.5.markdown punctuation.definition.heading.markdown" "heading.6.markdown entity.name.section.markdown" "heading.6.markdown punctuation.definition.heading.markdown" ] { foreground = muted; fontStyle = "bold"; })
     (rule [ "markup.bold" ] { fontStyle = "bold"; })
     (rule [ "markup.italic" ] { fontStyle = "italic"; })
-    (rule [ "markup.underline.link" "markup.link" ] { foreground = accent2; })
+    (rule [ "markup.underline.link" "markup.link" ] { foreground = colors.link or accent2; })
     (rule [ "markup.inline.raw" "markup.raw" ] { foreground = brightCyan; })
     (rule [ "markup.quote" ] { foreground = muted; fontStyle = "italic"; })
     (rule [ "markup.list punctuation.definition.list.begin" ] { foreground = accent; })
-    (rule [ "string.other.link.title.markdown" "string.other.link.description.markdown" ] { foreground = text; fontStyle = "underline"; })
-    (rule [ "markup.underline.link.markdown" ] { foreground = muted; fontStyle = "underline"; })
+    (rule [ "string.other.link.title.markdown" "string.other.link.description.markdown" ] { foreground = colors.link or text; fontStyle = "underline"; })
+    (rule [ "markup.underline.link.markdown" ] { foreground = colors.linkDestination or colors.link or muted; fontStyle = "underline"; })
     (rule [ "punctuation.definition.link.markdown" "punctuation.definition.metadata.markdown" ] { foreground = overlay; })
     (rule [ "markup.inline.raw.string.markdown" ] { foreground = warning; })
     (rule [ "punctuation.definition.raw.markdown" ] { foreground = muted; })

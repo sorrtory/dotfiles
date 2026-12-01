@@ -18,6 +18,7 @@ let
     "accent" "accent2"
     "error" "warning" "success" "info"
   ];
+  optionalRoles = [ "link" "linkHover" "linkDestination" ];
   requiredAnsi = lib.concatMap (color: [ color "bright${lib.toUpper (lib.substring 0 1 color)}${lib.substring 1 (-1) color}" ]) [
     "black" "red" "green" "yellow" "blue" "magenta" "cyan" "white"
   ];
@@ -38,7 +39,7 @@ let
       missing = lib.filter (role: !(roles ? ${role})) requiredRoles
         ++ lib.filter (color: !(ansi ? ${color})) requiredAnsi;
       malformed = lib.filter (key: !(isHex (roles // ansi).${key}))
-        (requiredRoles ++ requiredAnsi);
+        (requiredRoles ++ requiredAnsi ++ lib.filter (role: roles ? ${role}) optionalRoles);
     in
     if missing != [ ] then
       throw "dotfiles.theme: palette \"${name}\" is missing required role ${lib.concatMapStringsSep ", " (role: "\"${role}\"") missing}"
@@ -75,7 +76,7 @@ let
   # does nothing. `source` says which layer wrote it.
   checkedOverride = source: app: produced:
     let
-      colorKeys = requiredRoles ++ requiredAnsi
+      colorKeys = requiredRoles ++ optionalRoles ++ requiredAnsi
         ++ lib.optional (app == "telegram") "outgoingBubble"
         ++ lib.optional (app == "vscode") "markdownHeading1";
       own = extraKeys.${app} or [ ];
@@ -97,7 +98,7 @@ let
     else if unknown != [ ] then
       throw (
         "dotfiles.theme: ${where} sets ${names unknown}, which ${plural} this theme has.\n"
-        + "  Roles: ${names requiredRoles}\n"
+        + "  Roles: ${names (requiredRoles ++ optionalRoles)}\n"
         + "  ANSI: ${names requiredAnsi}\n"
         + "  Transparency: \"alpha\"\n"
         + "  ${ownLine}")
@@ -201,6 +202,10 @@ in
       description = ''
         Every theme there is. A palette has `roles` and `ansi`, and may add
         `overrides.<app>` for how that theme should differ in one app.
+        Optional `link` and `linkHover` roles set hyperlink colors in apps
+        that expose them. `linkDestination` sets the color of Markdown
+        destinations in source editors. Each app uses its defaults when these
+        roles are omitted.
       '';
     };
 

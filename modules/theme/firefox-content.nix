@@ -13,7 +13,8 @@ let
     "text" "subtext" "muted"
     "accent" "accent2"
     "error" "warning" "success" "info"
-  ];
+  ] ++ lib.optionals (colors ? link) [ "link" ]
+    ++ lib.optionals (colors ? linkHover) [ "linkHover" ];
 in
 ''
   /* Generated from the dotfiles.theme palette by modules/theme/firefox-content.nix. */
@@ -36,6 +37,17 @@ in
     html, body {
       background-color: var(--newtab-background-color) !important;
       color: var(--newtab-text-primary-color) !important;
+    }
+  }
+''
++ lib.optionalString (colors ? link) ''
+  @-moz-document url("about:home"), url("about:newtab"),
+    url-prefix("about:preferences"), url-prefix("about:addons") {
+    :root {
+      --link-color: ${colors.link} !important;
+      --link-color-hover: ${colors.linkHover or colors.link} !important;
+      --link-color-active: ${colors.linkHover or colors.link} !important;
+      --link-color-visited: ${colors.link} !important;
     }
   }
 ''

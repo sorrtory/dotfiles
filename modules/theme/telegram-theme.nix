@@ -28,10 +28,28 @@ let
     let kept = if opaque && lib.fromHexString alpha >= 128 then "ff" else alpha;
     in value + lib.optionalString (kept != "ff") kept;
 
-  keys = import ./telegram-keys.nix {
-    color = name: alpha: { value = paint (hex name) alpha; };
-    mix = from: to: ratio: alpha: { value = paint (mix (hex from) (hex to) ratio) alpha; };
+  literal = value: alpha: { value = paint value alpha; };
+  link = colors.link;
+  linkHover = colors.linkHover or link;
+  # Outgoing bubbles use lighter backgrounds, especially when selected.
+  outLink = mix link linkHover 0.3;
+  outLinkSelected = mix linkHover "#ffffff" 0.65;
+
+  keys = (import ./telegram-keys.nix {
+    color = name: literal (hex name);
+    mix = from: to: ratio: literal (mix (hex from) (hex to) ratio);
     ref = key: { ref = key; };
+  }) // lib.optionalAttrs (colors ? link) {
+    historyLinkInFg = literal link "ff";
+    historyLinkInFgSelected = literal linkHover "ff";
+    historyLinkOutFg = literal outLink "ff";
+    historyLinkOutFgSelected = literal outLinkSelected "ff";
+    msgFileThumbLinkInFg = literal link "ff";
+    msgFileThumbLinkInFgSelected = literal linkHover "ff";
+    msgFileThumbLinkOutFg = literal outLink "ff";
+    msgFileThumbLinkOutFgSelected = literal outLinkSelected "ff";
+    mediaviewTextLinkFg = literal link "ff";
+    importantTooltipFgLink = literal link "ff";
   };
 
   # A reference to a key the table does not set is left for tdesktop, which

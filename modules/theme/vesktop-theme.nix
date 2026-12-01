@@ -285,8 +285,12 @@ let
 
   # A palette's escape hatch for a token no family reaches, written as it
   # would be in the stylesheet: `variables."--text-link" = "#83a598";`.
+  linkVariables = lib.optionalAttrs (colors ? link) {
+    "--text-link" = colors.link;
+    "--text-link-low-saturation" = colors.link;
+  };
   variables = lib.concatStrings
-    (lib.mapAttrsToList (name: value: "  ${name}: ${value};\n") (colors.variables or { }));
+    (lib.mapAttrsToList (name: value: "  ${name}: ${value};\n") (linkVariables // (colors.variables or { })));
 in
 ''
   /**

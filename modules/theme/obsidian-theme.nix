@@ -104,11 +104,11 @@ let
     nav-item-background-active = rgba accent "0.35";
     nav-item-color-active = onAccent;
 
-    link-color = accent2;
-    link-color-hover = accentLighter;
-    link-external-color = success;
-    link-external-color-hover = mix success "#ffffff" 0.25;
-    link-unresolved-color = mix subtext text 0.2;
+    link-color = colors.link or accent2;
+    link-color-hover = colors.linkHover or colors.link or accentLighter;
+    link-external-color = colors.link or success;
+    link-external-color-hover = colors.linkHover or colors.link or (mix success "#ffffff" 0.25);
+    link-unresolved-color = colors.link or (mix subtext text 0.2);
 
     h1-color = builtins.elemAt heading 0;
     h2-color = builtins.elemAt heading 1;
@@ -163,4 +163,10 @@ in
 
   .theme-dark {
   ${lib.concatStrings (lib.mapAttrsToList (name: value: "  --${name}: ${value};\n") variables)}}
+''
++ lib.optionalString (colors ? linkDestination) ''
+
+  .theme-dark .markdown-source-view.mod-cm6:not(.is-live-preview) .cm-url {
+    --link-external-color: ${colors.linkDestination};
+  }
 ''

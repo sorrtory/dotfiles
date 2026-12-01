@@ -171,13 +171,9 @@ function M.apply(colors)
     ["@markup.heading.4"] = { fg = heading[4], bold = true },
     ["@markup.heading.5"] = { fg = c.muted, bold = true },
     ["@markup.heading.6"] = { fg = c.muted, bold = true },
-    -- A link points out of the document, which is the one thing worth
-    -- separating from a heading, and every hue is already a heading or inline
-    -- code. So it separates by texture: the label is the only underlined text
-    -- on the page, and the URL beside it is noise.
-    ["@markup.link"] = { fg = c.muted },
-    ["@markup.link.label"] = { fg = c.text, underline = true },
-    ["@markup.link.url"] = { fg = c.muted, underline = true },
+    ["@markup.link"] = { fg = c.link or c.muted },
+    ["@markup.link.label"] = { fg = c.link or c.text, underline = true },
+    ["@markup.link.url"] = { fg = c.linkDestination or c.link or c.muted, underline = true },
     ["@markup.raw"] = { fg = c.success },
     -- A fenced block is marked by its surface rather than by a color of its
     -- own, because the injected language already highlights the code in it.

@@ -2,7 +2,9 @@
 # and icy highlights.
 # Holo's coat, hair and sash add brown-black, pale amber and muted violet.
 let
-  roles = {
+  lilac = "#bca8d0";
+  paleLilac = "#dbc8e9";
+  roles = rec {
     base = "#222633";
     mantle = "#221e24";
     surface = "#30374b";
@@ -12,6 +14,9 @@ let
     muted = "#96a2b7";
     accent = "#6ebbf7";
     accent2 = "#9dcfff";
+    link = lilac;
+    linkHover = paleLilac;
+    linkDestination = muted;
     error = "#e38a97";
     warning = "#dfba78";
     success = "#d7ac8e";
@@ -55,8 +60,8 @@ in
       accent2 = colors.magenta;
     };
 
-    # Telegram uses accent for fills behind white labels and accent2 for
-    # link text. Its outgoing selection mixes the info color into the fill.
+    # Telegram uses accent for fills behind white labels. Its outgoing
+    # selection mixes the info color into the fill.
     telegram = {
       accent = "#244b74";
       info = "#4d92a3";
@@ -64,14 +69,19 @@ in
     };
 
     vscode = colors: let
-      chrome = "#252d43";
+      sidebar = "#1a1e2b";
+      chrome = "#212637";
       field = "#394563";
       fieldBorder = "#506080";
+      staged = "#a4c7b2";
     in {
       markdownHeading1 = "#58a7f5";
       colorCustomizations = {
-        "activityBar.background" = "#1c2030";
-        "sideBar.background" = "#1c2030";
+        "editor.selectionBackground" = "#3b4d70";
+        "editor.inactiveSelectionBackground" = "#313c55";
+        "activityBar.background" = sidebar;
+        "sideBar.background" = sidebar;
+        "sideBarSectionHeader.background" = chrome;
         "titleBar.activeBackground" = chrome;
         "titleBar.inactiveBackground" = chrome;
         "editorGroupHeader.tabsBackground" = chrome;
@@ -92,10 +102,10 @@ in
         "quickInput.background" = chrome;
         "editorWidget.background" = chrome;
         # Codex uses the menu surface for its composer in the VS Code webview.
-        "menu.background" = "#35405c";
-        "textLink.foreground" = colors.magenta;
-        "textLink.activeForeground" = colors.brightMagenta;
-        "editorLink.activeForeground" = colors.brightMagenta;
+        "menu.background" = "#2b3042";
+        "gitDecoration.ignoredResourceForeground" = "#7787a0";
+        "gitDecoration.addedResourceForeground" = staged;
+        "gitDecoration.stageModifiedResourceForeground" = staged;
       };
     };
   };
@@ -106,7 +116,7 @@ in
     green = roles.success;
     yellow = roles.warning;
     blue = roles.accent;
-    magenta = "#bca8d0";
+    magenta = lilac;
     cyan = roles.info;
     white = roles.text;
     brightBlack = roles.muted;
@@ -114,7 +124,7 @@ in
     brightGreen = "#efd0b1";
     brightYellow = "#efd29b";
     brightBlue = roles.accent2;
-    brightMagenta = "#dbc8e9";
+    brightMagenta = paleLilac;
     brightCyan = "#b4d7e3";
     brightWhite = "#eef2fa";
   };

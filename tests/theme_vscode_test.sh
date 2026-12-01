@@ -103,13 +103,19 @@ for theme in gruvbox yoitsu autumn-leaves; do
 
   # Exercise word and symbolic operators through each built theme's real
   # grammar. Some grammars share a scope between both forms (Ruby/PHP/PS).
-  node - "$json" "$vscode_app" <<'JS'
+  node - "$json" "$vscode_app" "$theme" <<'JS'
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const [themePath, app] = process.argv.slice(2);
+const [themePath, app, themeName] = process.argv.slice(2);
 const textmate = require(`${app}/node_modules/vscode-textmate`);
 const oniguruma = require(`${app}/node_modules/vscode-oniguruma`);
+
+function colorAt(index, tokens, colorMap) {
+  let metadata;
+  for (let i = 0; i < tokens.length && tokens[i] <= index; i += 2) metadata = tokens[i + 1];
+  return colorMap[(metadata >>> 15) & 0x1ff];
+}
 
 const fixtures = [
   ['python', 'if left and right or not other in values and item is other == value + offset: pass', ['and', 'or', 'not', 'in', 'is'], ['==', '+']],
@@ -173,9 +179,7 @@ const fixtures = [
       const pattern = /[a-z]/i.test(word) ? `(?<![\\w])${escaped}(?![\\w])` : escaped;
       const match = new RegExp(pattern).exec(line);
       assert(match, `${language}: fixture lacks ${word}`);
-      let metadata;
-      for (let i = 0; i < encoded.length && encoded[i] <= match.index; i += 2) metadata = encoded[i + 1];
-      return colorMap[(metadata >>> 15) & 0x1ff];
+      return colorAt(match.index, encoded, colorMap);
     }
     for (const word of [...words, ...sharedSymbols]) {
       assert.equal(foreground(word), foreground('if'), `${language}: ${word} must use keyword foreground`);
@@ -186,6 +190,19 @@ const fixtures = [
     }
   }
   console.log(`word operators: ${fixtures.length} languages passed`);
+  if (themeName === 'yoitsu') {
+    const markdown = await registry.loadGrammar(languages.get('markdown'));
+    const line = '[services-notes.md](services-notes.md) and <https://example.test/auto>';
+    const { tokens } = markdown.tokenizeLine2(line, textmate.INITIAL);
+    const colors = registry.getColorMap();
+    assert.equal(colorAt(line.indexOf('services-notes.md'), tokens, colors), '#BCA8D0', 'Markdown link label');
+    assert.equal(colorAt(line.lastIndexOf('services-notes.md'), tokens, colors), '#96A2B7', 'Markdown link destination');
+    assert.equal(colorAt(line.indexOf('https://'), tokens, colors), '#96A2B7', 'Markdown autolink destination');
+    assert.equal(theme.colors['textLink.foreground'], '#bca8d0');
+    assert.equal(theme.colors['textLink.activeForeground'], '#dbc8e9');
+    assert.equal(theme.colors['editor.selectionBackground'], '#3b4d70');
+    assert.equal(theme.colors['editor.inactiveSelectionBackground'], '#313c55');
+  }
 })().catch(error => { console.error(error); process.exitCode = 1; });
 JS
 done
@@ -211,7 +228,11 @@ json=$(theme_json autumn-leaves "$remap")
 json=$(theme_json yoitsu "$remap")
 jq -e '
   .colors["editor.background"] == "#221e24" and
-  .colors["gitDecoration.addedResourceForeground"] == "#d7ac8e" and
+  .colors["gitDecoration.ignoredResourceForeground"] == "#7787a0" and
+  .colors["gitDecoration.untrackedResourceForeground"] == "#d7ac8e" and
+  .colors["gitDecoration.addedResourceForeground"] == "#a4c7b2" and
+  .colors["gitDecoration.stageModifiedResourceForeground"] == "#a4c7b2" and
+  .colors["gitDecoration.modifiedResourceForeground"] == "#6ebbf7" and
   any(.tokenColors[]; (.scope | type) == "array" and (.scope | index("string")) and .settings.foreground == "#d7ac8e")
 ' "$json" >/dev/null || fail 'Yoitsu workbench or syntax does not follow the palette'
 
