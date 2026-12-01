@@ -1,7 +1,7 @@
-# Nixpkgs workarounds
+# Workarounds
 
-Every place this repository deviates from what Nixpkgs packages, because of a
-defect that belongs to someone else and will one day be fixed. Each entry says
+The Nixpkgs sections record each deviation from a Nixpkgs package that works
+around an upstream defect. Each entry says
 which version the defect was observed in, when that was last confirmed, what
 goes wrong, what we do instead, and what has to happen before the override is
 deleted rather than carried.
@@ -285,6 +285,51 @@ its plugin spec until that performance problem is addressed.
 switch no longer needs a second `setup()`. The workaround relies on an internal
 module and scheduler key names, so a plugin update that renames them makes the
 test fail rather than the editor.
+
+## Fedora host workarounds
+
+### Xerox WorkCentre 3025 over USB
+
+Checked on Fedora 44 on 2026-11-22. Fedora's system CUPS and udev own this
+setup. Set it up manually on hosts that use this printer.
+
+**Printing.** Fedora ships `splix` 2.0.1-6.fc44. Upstream added the 3025 in
+2.0.2. CUPS reported completed jobs with the WorkCentre 7345 Gutenprint
+driver, but no page came out. The `WorkCentre-3025-SpliX` USB queue uses the
+3025 PPD and the filter installed by the locally built Fedora RPM
+`splix-2.0.2-0.1.local.fc44.x86_64`. Install the saved binary RPM with
+`sudo dnf install ./splix-2.0.2-0.1.local.fc44.x86_64.rpm`. Keep the source
+RPM with it for rebuilding. When adding a queue, select the WorkCentre 3025
+driver shown by `lpinfo -m` as `drv:///splix/splix-xerox.drv/wc3025.ppd`.
+Its display name still says `2.0.0` because that is the upstream PPD label.
+CUPS saves the queue and PPD under `/etc/cups/`. The operator confirmed a
+physical page printed after installing the RPM.
+[Fedora package](https://packages.fedoraproject.org/pkgs/splix/splix/fedora-44.html) ·
+[SpliX 2.0.2 release notes](https://github.com/OpenPrinting/splix/releases/tag/2.0.2)
+
+**Remove the print workaround when** Fedora ships `splix` 2.0.2 or later
+with the 3025 entry. Upgrade with DNF, confirm ownership with
+`rpm -qf /usr/lib/cups/filter/rastertoqpdl`, and print a test page with
+`lp -d WorkCentre-3025-SpliX /usr/share/cups/data/default-testpage.pdf`.
+
+**Scanning.** With `sane-backends` 1.4.0-6.fc44, the `xerox_mfp` backend
+recognized the scanner as root, but Fedora's scanner hardware database
+omitted USB ID `0924:42da`. The host's `/etc/sane.d/xerox_mfp.conf` includes
+`usb 0x0924 0x42da`. Put this rule in
+`/etc/udev/rules.d/69-xerox-3025.rules` to grant access to the active local
+session.
+
+```udev
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0924", ATTR{idProduct}=="42da", TAG+="uaccess"
+```
+
+Run `sudo udevadm control --reload-rules`, reconnect USB, and check
+`scanimage -L` from the desktop session without `sudo`. The operator
+confirmed that the Xerox appeared after reconnecting.
+
+**Remove the scan workaround when** Fedora's scanner rules grant access to
+`0924:42da`. Remove the local rule, reload the rules, reconnect USB, and
+verify discovery and a scan in Document Scanner.
 
 ## Removed
 
