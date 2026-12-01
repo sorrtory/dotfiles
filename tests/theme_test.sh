@@ -80,8 +80,8 @@ for theme in gruvbox autumn-leaves onedark; do
   colors=$(theme_for "{ name = \"$theme\"; overrides.wezterm = r: { base = r.mantle; }; }")
   jq -e '.base == .mantle' <<<"$colors" >/dev/null || fail "$theme: remap did not follow the theme"
 done
-colors=$(theme_for '{ name = "onedark"; overrides.wezterm = { accent = "#123456"; alpha.window = 0.5; }; }')
-jq -e '.accent == "#123456" and .alpha.window == 0.5 and .alpha.popup == 0.9 and .text == "#abb2bf"' \
+colors=$(theme_for '{ name = "onedark"; transparency = true; overrides.wezterm = { accent = "#123456"; alpha.window = 0.5; }; }')
+jq -e '.accent == "#123456" and .alpha.window == 0.5 and .alpha.popup == 0.9 and .text == "#d4d9e2"' \
   <<<"$colors" >/dev/null || fail "hex override: $colors"
 colors=$(theme_for '{ transparency = false; overrides.wezterm = { alpha.window = 0.5; }; }')
 jq -e '.alpha == { window: 1, surface: 1, popup: 1 }' <<<"$colors" >/dev/null ||
@@ -108,7 +108,7 @@ EOF
 
 # Gruvbox is Rewaita's Gruvbox Medium unchanged: WezTerm's bundled
 # GruvboxDark, with the headerbar tab bar it always had.
-out=$(wezterm_scheme "$(theme_for '{ name = "gruvbox"; }')")
+out=$(wezterm_scheme "$(theme_for '{ name = "gruvbox"; transparency = true; }')")
 jq -e '
   .name == "Dotfiles" and .opacity == 0.9 and .titlebar == "#1d2021" and
   .scheme.background == "#282828" and .scheme.foreground == "#ebdbb2" and
@@ -145,14 +145,14 @@ activate() {
     "$package/activate")
   (export HOME="$TEST_ROOT/home"; run() { "$@"; }; eval "$script")
 }
-out=$(activate '{ name = "autumn-leaves"; }')
+out=$(activate '{ name = "autumn-leaves"; transparency = true; }')
 grep -qx 'Theme is now autumn-leaves, transparency on.' <<<"$out" || fail "no notice on first switch: $out"
 grep -q 'Updated live: .*WezTerm' <<<"$out" || fail "WezTerm not listed as live: $out"
 grep -q '"#261814"' "$TEST_ROOT/home/.local/share/dotfiles/theme/wezterm.lua" || fail 'theme file not written'
 [[ ! -L $TEST_ROOT/home/.local/share/dotfiles/theme/wezterm.lua ]] || fail 'theme file is a symlink'
 inode=$(stat -c %i "$TEST_ROOT/home/.local/share/dotfiles/theme/wezterm.lua")
 
-out=$(activate '{ name = "autumn-leaves"; }')
+out=$(activate '{ name = "autumn-leaves"; transparency = true; }')
 [[ -z $out ]] || fail "notice printed for an unchanged theme: $out"
 
 out=$(activate '{ name = "autumn-leaves"; transparency = false; }')

@@ -52,11 +52,11 @@ for want in dotfiles.dotfiles-theme jdinhlife.gruvbox zhuangtongfa.material-them
     fail "extensions do not include $want: ${ids[*]}"
 done
 
-# Each palette's expected editor background: the native theme's own for the
-# two that name one, the palette's base for the one that does not.
+# Gruvbox uses the native background. Autumn Leaves and One Dark use the
+# palette's base, including when One Dark loads the native syntax colors.
 declare -A want_background=(
   [gruvbox]='#1d2021'
-  [onedark]='#282c34'
+  [onedark]='#222633'
   [autumn-leaves]='#261814'
 )
 
@@ -184,10 +184,13 @@ json=$(theme_json "$(extension autumn-leaves "$override")")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#123456' ]] ||
   fail 'an override does not reach the generated theme'
 
-# A role remap follows the theme, the same as it does for every other app.
+# A role remap follows the theme, including native syntax with palette colors.
 remap='{ dotfiles.theme.overrides.vscode = r: { base = r.mantle; }; }'
 json=$(theme_json "$(extension autumn-leaves "$remap")")
 [[ $(jq -r '.colors["editor.background"]' "$json") == '#1c1210' ]] ||
   fail 'a role remap does not reach the generated theme'
+json=$(theme_json "$(extension onedark "$remap")")
+jq -e '.colors["editor.background"] == "#1b1f2c" and .colors["editor.foreground"] == "#d4d9e2"' "$json" >/dev/null ||
+  fail 'One Dark workbench does not follow the palette'
 
 printf 'theme VS Code tests passed\n'

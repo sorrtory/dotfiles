@@ -49,7 +49,7 @@ for theme in gruvbox autumn-leaves onedark; do
   for transparency in true false; do
     install -m 644 "$(theme_file "{ name = \"$theme\"; transparency = $transparency; }")" \
       "$TEST_ROOT/data/dotfiles/theme/nvim.lua"
-    read -r scheme transparent background _ <<<"$(report)"
+    read -r scheme transparent background comment <<<"$(report)"
 
     case $theme in
       gruvbox) want_scheme=gruvbox ;;
@@ -68,6 +68,10 @@ for theme in gruvbox autumn-leaves onedark; do
     else
       [[ $background != none ]] ||
         fail "$theme: opaque, but Normal has no background"
+      if [[ $theme == onedark ]]; then
+        [[ $background == '#222633' && $comment == '#96a2b7' ]] ||
+          fail "One Dark: expected the palette's background and comment, got $background and $comment"
+      fi
     fi
   done
 done

@@ -1,6 +1,6 @@
-# A VS Code color theme from a resolved theme, for a palette that declares no
-# native extension of its own. The editor reads this only at startup, so it is
-# a store file rather than one of `dotfiles.theme.liveFiles`.
+# A VS Code theme from a resolved palette. A native theme can also use its
+# workbench colors while keeping its own token colors. The editor reads this
+# only at startup, so it is a store file rather than a live file.
 #
 # The theme keeps the stable name "Dotfiles", so `workbench.colorTheme` in
 # configs/vscode/settings.json never changes; what is behind the name does.

@@ -1,51 +1,65 @@
-# One Dark Pro. Surfaces and text follow Rewaita's One Dark ⚛️ palette, with
-# the editor background (#282c34) as the base rather than Rewaita's bluer
-# window color; the terminal colors are One Dark Pro's.
-{
+# One Dark's surfaces take their blue-gray hue from the shadows and trees in
+# onedark.jpg. Snow gives the text and links their cool highlights. Teal marks
+# information, and violet stays in the terminal and syntax colors.
+let
   roles = {
-    base = "#282c34";
-    # Rewaita's headerbar.
-    mantle = "#21252b";
-    surface = "#2c3344";
-    overlay = "#3e4451";
-    text = "#abb2bf";
-    subtext = "#9198a5";
-    muted = "#5c6370";
-    accent = "#61afef";
-    accent2 = "#c678dd";
-    error = "#e06c75";
-    warning = "#e5c07b";
-    success = "#98c379";
-    info = "#56b6c2";
+    base = "#222633";
+    mantle = "#1b1f2c";
+    surface = "#30374b";
+    overlay = "#3a455d";
+    text = "#d4d9e2";
+    subtext = "#aab4c4";
+    muted = "#96a2b7";
+    accent = "#6ebbf7";
+    accent2 = "#9dcfff";
+    error = "#e87983";
+    warning = "#dfb879";
+    success = "#9bc889";
+    info = "#70bdc7";
   };
+in
+{
+  inherit roles;
 
   assets = {
     gnomeAccent = "blue";
     iconTheme = "Yaru-blue-dark";
-    # onedark.nvim's "darker" style, which the editor used before there was
-    # a palette.
     neovim = { colorscheme = "onedark"; style = "darker"; };
-    # One Dark Pro's own "One Dark Pro" variant: its editor background and
-    # sidebar are this palette's base and mantle exactly.
-    vscode = { extension = "zhuangtongfa.material-theme"; theme = "One Dark Pro"; };
+    vscode = {
+      extension = "zhuangtongfa.material-theme";
+      theme = "One Dark Pro";
+      paletteWorkbench = true;
+    };
+  };
+
+  overrides = {
+    # onedark.nvim maps its purple syntax color to the second accent.
+    neovim = colors: { accent2 = colors.magenta; };
+
+    # Telegram uses accent for fills behind white labels and accent2 for
+    # link text. Its outgoing selection mixes the info color into the fill.
+    telegram = {
+      accent = "#244b74";
+      info = "#4d92a3";
+    };
   };
 
   ansi = {
-    black = "#3f4451";
-    red = "#e05561";
-    green = "#8cc265";
-    yellow = "#d18f52";
-    blue = "#4aa5f0";
-    magenta = "#c162de";
-    cyan = "#42b3c2";
-    white = "#d7dae0";
-    brightBlack = "#4f5666";
-    brightRed = "#ff616e";
-    brightGreen = "#a5e075";
-    brightYellow = "#f0a45d";
-    brightBlue = "#4dc4ff";
-    brightMagenta = "#de73ff";
-    brightCyan = "#4cd1e0";
-    brightWhite = "#e6e6e6";
+    black = roles.overlay;
+    red = roles.error;
+    green = roles.success;
+    yellow = roles.warning;
+    blue = roles.accent;
+    magenta = "#c996e3";
+    cyan = roles.info;
+    white = roles.text;
+    brightBlack = roles.muted;
+    brightRed = "#ff9aa1";
+    brightGreen = "#b6df9e";
+    brightYellow = "#f1d29a";
+    brightBlue = roles.accent2;
+    brightMagenta = "#deaef2";
+    brightCyan = "#9cdae3";
+    brightWhite = "#eef2fa";
   };
 }

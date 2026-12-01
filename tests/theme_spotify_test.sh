@@ -38,7 +38,7 @@ done
 # Each theme is its own scheme, and the window follows the palette's base.
 [[ $(scheme gruvbox | jq -r '.main') == 282828 ]] ||
   fail "gruvbox's main is not the palette's base"
-[[ $(scheme onedark | jq -r '.main') == 282c34 ]] ||
+[[ $(scheme onedark | jq -r '.main') == 222633 ]] ||
   fail "onedark's main is not the palette's base"
 [[ $(scheme autumn-leaves | jq -r '.main') == 261814 ]] ||
   fail "autumn-leaves' main is not the palette's base"

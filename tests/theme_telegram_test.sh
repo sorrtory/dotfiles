@@ -119,7 +119,11 @@ activate '{ name = "autumn-leaves"; transparency = false; }' >/dev/null
 [[ $(stat -c %Y "$THEME_FILE") == "$before" ]] || fail 'the theme was repacked without a change'
 
 for theme in gruvbox autumn-leaves onedark; do
-  activate "{ name = \"$theme\"; }" >/dev/null
+  if [[ $theme == onedark ]]; then
+    activate '{ name = "onedark"; transparency = false; }' >/dev/null
+  else
+    activate "{ name = \"$theme\"; }" >/dev/null
+  fi
   (( $(stat -c %s "$THEME_FILE") < 5 * 1024 * 1024 )) || fail "$theme: the theme is over Telegram's 5 MB limit"
   unpack
   colors=$TEST_ROOT/unpacked/colors.tdesktop-theme
@@ -135,6 +139,34 @@ for theme in gruvbox autumn-leaves onedark; do
   missing=$(comm -23 <(grep -oP '^\w+(?=:)' "$TEST_ROOT/hand-made" | sort -u) \
                      <(grep -oP '^\w+(?=:)' "$colors" | sort -u) | wc -l)
   (( missing <= 22 )) || fail "$theme: $missing keys the hand-made theme set are unset"
+
+  if [[ $theme == onedark ]]; then
+    python3 - "$colors" <<'PY' || fail 'One Dark Telegram contrast'
+import sys
+
+with open(sys.argv[1]) as palette:
+    colors = dict(line.strip().rstrip(";").split(": ") for line in palette if not line.startswith("//"))
+
+def rgb(key):
+    color = colors[key]
+    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+
+def luminance(channels):
+    values = (channel / 255 for channel in channels)
+    linear = (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in values)
+    return sum(value * weight for value, weight in zip(linear, (0.2126, 0.7152, 0.0722)))
+
+for direction in ("In", "Out"):
+    for state in ("", "Selected"):
+        key = f"historyLink{direction}Fg{state}"
+        red, green, blue = rgb(key)
+        assert blue > green > red, f"{key} is not blue"
+        foreground = luminance((red, green, blue))
+        background = luminance(rgb(f"msg{direction}Bg{state}"))
+        contrast = (foreground + 0.05) / (background + 0.05)
+        assert contrast >= 4.5, f"{key} contrast is {contrast:.2f}:1"
+PY
+  fi
 done
 
 # Handed the colors the hand-made theme was painted with, the table paints it
