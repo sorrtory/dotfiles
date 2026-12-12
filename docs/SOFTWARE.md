@@ -597,10 +597,10 @@ Deferred to desktop application and native-config review.
 ### lazygit
 
 - **Purpose:** Terminal Git client.
-- **State:** Not selected.
+- **State:** Active.
+- **Owner:** [Home Manager Git settings](../modules/programs/git.nix).
 
-Not selected; nothing in the Neovim configuration ever referenced it, so no
-migration was waiting on it.
+The zsh alias `lg` opens LazyGit. Its diff pane uses Delta.
 
 ### LibreOffice
 

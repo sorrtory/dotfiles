@@ -118,7 +118,6 @@ in
     keepassxc
 
     lazydocker
-    lazygit
 
     monolith
     ncdu

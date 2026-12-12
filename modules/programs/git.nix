@@ -1,5 +1,8 @@
-{ lib, ... }:
+{ config, lib, ... }:
 
+let
+  lazygitConfig = "${config.xdg.configHome}/lazygit/config.yml";
+in
 {
   programs.git = {
     enable = true;
@@ -29,6 +32,21 @@
     enableGitIntegration = true;
     options.navigate = true;
   };
+
+  programs.lazygit = {
+    enable = true;
+    settings.git.diffRenderers = [
+      { command = "${lib.getExe config.programs.delta.package} --{{colorScheme}} --paging=never"; }
+    ];
+  };
+
+  # LazyGit creates an empty config on first launch, which would block linking.
+  home.activation.retireEmptyLazygitConfig = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+    lazygitConfig=${lib.escapeShellArg lazygitConfig}
+    if [[ -f "$lazygitConfig" && ! -L "$lazygitConfig" && ! -s "$lazygitConfig" ]]; then
+      run mv -n -- "$lazygitConfig" "$lazygitConfig.pre-home-manager"
+    fi
+  '';
 
   # Git ignores ~/.config/git/config entirely while ~/.gitconfig exists — not
   # per key, the whole file, as `git config --list --show-origin` confirms.
