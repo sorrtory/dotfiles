@@ -69,5 +69,10 @@
   # stay machine-local.
   dotfiles.vpnizedApps.ayugram.enable = true;
 
+  programs.chromium = {
+    enable = true;
+    extensions = [ "ddkjiahejlhfcafbddmgiahcphecmpfh" ]; # uBlock Origin Lite
+  };
+
   programs.home-manager.enable = true;
 }

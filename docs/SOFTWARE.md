@@ -141,7 +141,10 @@ Legacy vendor-repository installer; deferred to desktop application review.
 
 - **Purpose:** Web browser.
 - **State:** Active.
-- **Owner:** [Home Manager global packages](../modules/packages.nix).
+- **Owner:** [Home Manager Chromium settings](../home.nix).
+
+Home Manager declares uBlock Origin Lite. Chromium installs and updates it from
+the Chrome Web Store.
 
 ### Clang (`clang++`)
 
