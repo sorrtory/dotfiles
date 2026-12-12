@@ -70,6 +70,7 @@ in
     aria2
 
     bat
+    buf
     cargo
 
     # clangd for Neovim, plus clang-format and clang-tidy. The package carries
@@ -102,6 +103,7 @@ in
     gh
     gnumake
     go
+    golangci-lint
     gnupg
 
     # Screenshot annotation, opened by <Shift>F11 (see the GNOME module).
@@ -151,6 +153,9 @@ in
     nodejs
 
     obs-studio
+
+    protoc-gen-go
+    protoc-gen-go-grpc
 
     qbittorrent
     # pkg-config is deliberately absent: the Nixpkgs binary searches only its

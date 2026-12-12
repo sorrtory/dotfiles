@@ -114,6 +114,12 @@ remain machine-local. `<Super>m` opens it.
 - **State:** Active.
 - **Owner:** [Home Manager global packages](../modules/packages.nix).
 
+### Buf
+
+- **Purpose:** Lint Protocol Buffer schemas and generate code for Go projects.
+- **State:** Active.
+- **Owner:** [Home Manager global packages](../modules/packages.nix).
+
 ### Bun
 
 - **Purpose:** JavaScript runtime referenced by legacy shell configuration.
@@ -478,6 +484,15 @@ install.
 
 Home Manager global development baseline; replaces the downloaded system
 toolchain.
+
+### golangci-lint
+
+- **Purpose:** Run linters on Go projects.
+- **State:** Active.
+- **Owner:** [Home Manager global packages](../modules/packages.nix).
+
+Home Manager installs the linter from the main Nixpkgs pin. Projects that need
+to match a specific CI version can pin it in their development shell.
 
 ### Gradia
 
