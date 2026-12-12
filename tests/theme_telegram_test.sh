@@ -19,7 +19,7 @@ BEFORE=1174260
 
 HOME_DIR=$TEST_ROOT/home
 THEME_FILE=$HOME_DIR/.local/share/dotfiles/theme/telegram/Dotfiles.tdesktop-theme
-WALLPAPERS=$HOME_DIR/Pictures/wallpapers
+WALLPAPERS=$HOME_DIR/Pictures/Wallpapers
 
 home() {
   printf '((builtins.getFlake "%s").homeConfigurations.z.extendModules { modules = [ ({ lib, ... }: { dotfiles.theme = lib.mapAttrs (_: lib.mkForce) (%s); home.homeDirectory = lib.mkForce "%s"; }) ]; })' \

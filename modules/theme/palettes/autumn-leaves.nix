@@ -43,7 +43,7 @@ in
 
   # No Neovim plugin or VS Code extension carries these colors, so both
   # editors generate a theme from the palette. The wallpaper is
-  # ~/Pictures/wallpapers/autumn-leaves.jpg, by the name of the theme.
+  # ~/Pictures/Wallpapers/autumn-leaves.jpg, by the name of the theme.
   assets = {
     gnomeAccent = "orange";
     iconTheme = "Yaru-wartybrown-dark";

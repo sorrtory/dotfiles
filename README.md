@@ -458,7 +458,7 @@ or transparency actually changed. Outside a GNOME session — over SSH, say —
 nothing can recolor the running desktop, so GNOME moves to a "log out and back
 in" line and the login autostart applies it at the next login.
 
-**Each theme's wallpaper is `~/Pictures/wallpapers/<theme>.jpg`** — nothing
+**Each theme's wallpaper is `~/Pictures/Wallpapers/<theme>.jpg`** — nothing
 in git, so a picture can be swapped or edited without a rebuild, and it is the
 chat background in Telegram too. Activation says so under "Needs attention"
 when a theme has none; the desktop then shows a plain color. A palette can
@@ -874,8 +874,10 @@ Re-activate the user environment through the same dispatcher:
 
 ## Projects and archives
 
-Home Manager creates `~/Projects`, `~/Documents`, `~/Junk`, `~/Memos` and the
-archive root. It clones `Uni-Mobile`, `Uni-Julia`, `Uni-AI`, `Uni-Bioinformatics`,
+Home Manager creates `~/Projects`, `~/Documents`, `~/Junk`, `~/Memos`,
+`~/Pictures/Wallpapers`, and the archive root.
+
+It clones `Uni-Mobile`, `Uni-Julia`, `Uni-AI`, `Uni-Bioinformatics`,
 `freebooru` and `scripts` into Projects, and `keepass` and `knowledge-database`
 into Documents, all from the `sorrtory` GitHub account.
 

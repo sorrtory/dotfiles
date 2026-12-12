@@ -54,7 +54,7 @@ in step.
 - A theme missing a required role (base roles or ANSI) is an **evaluation
   error**. Anything else missing falls back: no app override → global roles,
   no native editor theme → generated, no wallpaper → plain color (the
-  wallpaper is ~/Pictures/wallpapers/<theme>.jpg, outside the repository).
+  wallpaper is ~/Pictures/Wallpapers/<theme>.jpg, outside the repository).
 
 ### Consumers
 

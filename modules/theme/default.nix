@@ -246,7 +246,7 @@ in
 
     wallpaperDir = mkOption {
       type = types.str;
-      default = "${config.home.homeDirectory}/Pictures/wallpapers";
+      default = "${config.home.homeDirectory}/Pictures/Wallpapers";
       description = ''
         Where a theme's wallpaper is looked for, by the name of the theme:
         `<wallpaperDir>/<theme>.jpg`. The pictures live in the home directory
