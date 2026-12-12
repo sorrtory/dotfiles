@@ -73,7 +73,7 @@ in
       chrome = "#212637";
       field = "#394563";
       fieldBorder = "#506080";
-      staged = "#a4c7b2";
+      added = "#a4c7b2";
     in {
       markdownHeading1 = "#58a7f5";
       colorCustomizations = {
@@ -103,9 +103,11 @@ in
         "editorWidget.background" = chrome;
         # Codex uses the menu surface for its composer in the VS Code webview.
         "menu.background" = "#2b3042";
-        "gitDecoration.ignoredResourceForeground" = "#7787a0";
-        "gitDecoration.addedResourceForeground" = staged;
-        "gitDecoration.stageModifiedResourceForeground" = staged;
+        "gitDecoration.ignoredResourceForeground" = "#858585";
+        "gitDecoration.untrackedResourceForeground" = added;
+        "gitDecoration.addedResourceForeground" = added;
+        "gitDecoration.modifiedResourceForeground" = colors.warning;
+        "gitDecoration.stageModifiedResourceForeground" = colors.warning;
       };
     };
   };

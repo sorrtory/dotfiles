@@ -228,11 +228,11 @@ json=$(theme_json autumn-leaves "$remap")
 json=$(theme_json yoitsu "$remap")
 jq -e '
   .colors["editor.background"] == "#221e24" and
-  .colors["gitDecoration.ignoredResourceForeground"] == "#7787a0" and
-  .colors["gitDecoration.untrackedResourceForeground"] == "#d7ac8e" and
+  .colors["gitDecoration.ignoredResourceForeground"] == "#858585" and
+  .colors["gitDecoration.untrackedResourceForeground"] == "#a4c7b2" and
   .colors["gitDecoration.addedResourceForeground"] == "#a4c7b2" and
-  .colors["gitDecoration.stageModifiedResourceForeground"] == "#a4c7b2" and
-  .colors["gitDecoration.modifiedResourceForeground"] == "#6ebbf7" and
+  .colors["gitDecoration.stageModifiedResourceForeground"] == "#dfba78" and
+  .colors["gitDecoration.modifiedResourceForeground"] == "#dfba78" and
   any(.tokenColors[]; (.scope | type) == "array" and (.scope | index("string")) and .settings.foreground == "#d7ac8e")
 ' "$json" >/dev/null || fail 'Yoitsu workbench or syntax does not follow the palette'
 
