@@ -311,6 +311,18 @@ PROXY= run --as file --using aria2c URL >/dev/null
 
 # --- passthrough ---------------------------------------------------------
 
+danbooru_url='https://danbooru.donmai.us/posts?tags=landscape'
+run --slow "$danbooru_url" -- --sleep 5 >/dev/null
+[[ $(recorded) == gallery-dl\ *'--sleep-request 2-4 --sleep 2-4 '*'--sleep 5 '"$danbooru_url "* ]] ||
+  fail 'slow mode should pace Danbooru requests and downloads and allow overrides'
+run "$danbooru_url" >/dev/null
+[[ $(recorded) == gallery-dl\ * && $(recorded) != *'--sleep'* ]] ||
+  fail 'gallery-dl pacing should be opt-in'
+if output=$(run --slow 'https://youtu.be/abc' 2>&1); then
+  fail 'slow mode should reject other backends'
+fi
+[[ $output == *'--slow requires gallery-dl'* ]] || fail "slow mode diagnostic: $output"
+
 run --as mp4 --using yt-dlp URL -- --playlist-items 1-3 >/dev/null
 [[ $(recorded) == *'--playlist-items 1-3 URL '* ]] ||
   fail "backend options should survive in order: $(recorded)"

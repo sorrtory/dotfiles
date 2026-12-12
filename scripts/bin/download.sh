@@ -36,6 +36,7 @@ cannot hold it. Add -- --no-embed-thumbnail to leave it out.
 
 Backend options go after -- and are passed untouched. --cookies FILE and
 --cookies-from-browser BROWSER are translated for the chosen backend.
+--slow paces gallery-dl requests and downloads.
 Cookies are off by default. -f / --firefox uses cookies from Firefox.
 Files land directly in the current directory, without gallery-dl's site folders.
 Use backend options for destinations:
@@ -129,6 +130,7 @@ converter() {
 as=''
 using=''
 spotify_meta=0
+slow=0
 cookies=''
 browser=''
 declare -a urls=() backend_options=() rest=()
@@ -151,6 +153,7 @@ while (($#)); do
   --cookies=*) cookies=${1#*=}; [[ -n $cookies ]] || die '--cookies needs a file'; shift ;;
   --cookies-from-browser=*) browser=${1#*=}; [[ -n $browser ]] || die '--cookies-from-browser needs a browser'; shift ;;
   --spotify-meta) spotify_meta=1; shift ;;
+  --slow) slow=1; shift ;;
   --)
     shift
     backend_options=("$@")
@@ -261,6 +264,7 @@ for url in "${urls[@]}"; do
   default_as=$guessed_as
 done
 [[ -n $as ]] || as=$default_as
+[[ $slow == 0 || $backend == gallery-dl ]] || die '--slow requires gallery-dl'
 
 case $backend in
 yt-dlp)
@@ -395,6 +399,9 @@ gallery-dl)
   # Save directly into the working directory. Backend options follow later,
   # so an explicit destination or directory layout still wins.
   command=(gallery-dl --proxy "$proxy" -D .)
+  if ((slow)); then
+    command+=(--sleep-request 2-4 --sleep 2-4)
+  fi
   # Gallery videos use the yt-dlp Python API, which does not inherit its CLI's
   # ten fragment retries. Retry transient segment failures, and never publish
   # a video with missing segments. Keep partial files for a later resume.
