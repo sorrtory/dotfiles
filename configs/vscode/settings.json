@@ -209,6 +209,8 @@
     "prettier.tabWidth": 4,
     "git.pullBeforeCheckout": true,
     "http.proxy": "http://127.0.0.1:3128",
+    "http.proxySupport": "on",
+    "http.proxyStrictSSL": false,
     "files.watcherExclude": {
         "**/.bloop": true,
         "**/.metals": true,
@@ -221,7 +223,7 @@
         "**/.gitea/workflows/*.yml",
         "**/.gitea/workflows/*.yaml",
         "**/.forgejo/workflows/*.yml",
-        "**/.forgejo/workflows/*.yaml"
+        "**/.forgejo/workflows/*.yaml",
     ],
     "terminal.integrated.initialHint": false,
     // use keyCode to map capslock to escape, see
@@ -266,6 +268,6 @@
     "julia.juliaup.install.hint": false,
     "julia.enableCrashReporter": false,
     "[python]": {
-        "editor.defaultFormatter": "ms-python.black-formatter"
+        "editor.defaultFormatter": "ms-python.black-formatter",
     },
 }
