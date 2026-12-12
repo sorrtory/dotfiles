@@ -21,6 +21,7 @@ ssh-add ~/.config/sops-nix/secrets/id_ed25519_github to boostrap
 
 - spotify theme is not orange + make themes better
 - enhance vesktop theme
+- Smoke-test a live `discord://` launch through the VPN after activating Vesktop 1.6.9. Verify the Electron 45 profile on an Ubuntu host with user namespace restrictions enabled.
 
 - nomacs lags on high resoltion screen
 - vscode far more transparent on the second monitor. and after i move it there and return back to device monitor

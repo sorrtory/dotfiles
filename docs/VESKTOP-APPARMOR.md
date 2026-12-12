@@ -29,9 +29,10 @@ Modules register them through
 `dotfiles.apparmor.usernsAllowances.<name> = { executable; usedBy; }`:
 
 - `dotfiles-sing-box`, attached to the exact sing-box binary capture runs.
-- `dotfiles-electron-43`, attached to Nixpkgs' unwrapped Electron 43. Vesktop
-  registers it when `dotfiles.vpnizedApps.vesktop.enable` is set, and Obsidian
-  registers it too. They run the same binary, so they share one profile.
+- `dotfiles-electron-45`, attached to unwrapped Electron 45 from the unstable
+  pin. Vesktop registers it when `dotfiles.vpnizedApps.vesktop.enable` is set.
+- `dotfiles-electron-43`, attached to unwrapped Electron 43 from the base pin
+  for Obsidian.
 - `dotfiles-vscode`, attached to the Electron bundled as VS Code's
   `lib/vscode/code`.
 

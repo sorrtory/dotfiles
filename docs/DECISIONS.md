@@ -96,7 +96,12 @@ Per-project toolchains need something to activate them, and that is direnv with 
 
 Do not design around `cargo install` or `go install`. Prefer a Nix package or a project development environment.
 
-The user environment has one base, the `nixos-26.05` pin, and one escape hatch beside it: the `nixpkgs-unstable` input, read through `unstablePkgs`. It is not a second base. A module keeps taking its packages from `pkgs` and names `unstablePkgs.<name>` only for the specific package stable cannot serve, so the set of packages ahead of the release is exactly the set someone wrote down. Four qualify today, for two reasons: sing-box needs the namespace support absent from the stable pin, while `gallery-dl`, `spotdl`, and `gdown` track changing services. A stale copy of one of those downloaders can fail on a site or public link that used to work. The stable pin has gdown 5.2.2, while the unstable pin has 6.2.0 with newer Drive link handling, folder and export support, and a browser-cookie option. Anything taken from here owes a paragraph below saying which of those it is; "newer is better" is not a reason, since the release pin is the thing being traded away. A single input also means one lock entry moving on `nix flake update`, rather than several branch pins drifting apart.
+The user environment has one base, the `nixos-26.05` pin, and one escape hatch beside it: the `nixpkgs-unstable` input, read through `unstablePkgs`. It is not a second base. A module keeps taking its packages from `pkgs` and names `unstablePkgs.<name>` only for the specific package stable cannot serve, so the set of packages ahead of the release is exactly the set someone wrote down. The exceptions are explicit: sing-box needs the namespace support absent from the stable pin, while `gallery-dl`, `spotdl`, and `gdown` track changing services. A stale copy of one of those downloaders can fail on a site or public link that used to work. The stable pin has gdown 5.2.2, while the unstable pin has 6.2.0 with newer Drive link handling, folder and export support, and a browser-cookie option. Anything taken from here owes a paragraph below explaining why stable falls short; "newer is better" is not a reason, since the release pin is the thing being traded away. A single input also means one lock entry moving on `nix flake update`, rather than several branch pins drifting apart.
+
+Vesktop tracks Discord client compatibility through the unstable pin, which
+provides the upstream 1.6.9 release while the base pin carries a July 2026
+prerelease snapshot. Its AppArmor allowance follows the Electron executable
+from the same pin.
 
 Codex and Claude Code come from the independently pinned
 `sadjow/codex-cli-nix` and `sadjow/claude-code-nix` flakes rather than stable

@@ -1058,7 +1058,7 @@ exception on a package update. See [Nixpkgs issue #404663](https://github.com/Ni
 - **Owner:** [VPNized apps module](../modules/programs/vpnized-apps/default.nix).
 - **Used by:** [GNOME module](../modules/desktops/gnome.nix).
 
-Nixpkgs `vesktop` installed by the VPNized apps module with its command,
+Nixpkgs unstable `vesktop` installed by the VPNized apps module with its command,
 desktop entry and `discord://` handler routed through the VPN command; settings
 in `configs/vesktop` are live-editable; login state stays machine-local; opened by
 `<Super>d`.

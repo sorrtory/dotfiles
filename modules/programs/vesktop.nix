@@ -1,27 +1,29 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, unstablePkgs, ... }:
 
 let
   proxy = config.dotfiles.localProxy;
   cfg = config.dotfiles.vpnizedApps.vesktop;
   configRoot = "${config.home.homeDirectory}/Documents/dotfiles/configs/vesktop";
   vpn = config.dotfiles.vpn.command;
+  upstreamVesktop = unstablePkgs.vesktop;
+  electron = unstablePkgs.electron_45;
   vesktopLauncher = pkgs.writeShellApplication {
     name = "vesktop";
     runtimeEnv = {
       VPN_COMMAND = vpn;
-      VPN_VESKTOP = lib.getExe pkgs.vesktop;
+      VPN_VESKTOP = lib.getExe upstreamVesktop;
     };
     text = builtins.readFile ./vpnized-apps/vesktop.sh;
   };
   # The package with its command and desktop entry replaced by the launcher,
   # so the terminal, the icon and discord:// links all go through the VPN.
   vesktop = pkgs.symlinkJoin {
-    name = "vesktop-vpn-${pkgs.vesktop.version}";
-    paths = [ pkgs.vesktop ];
+    name = "vesktop-vpn-${upstreamVesktop.version}";
+    paths = [ upstreamVesktop ];
     postBuild = ''
       rm "$out/bin/vesktop" "$out/share/applications/vesktop.desktop"
       ln -s ${lib.getExe vesktopLauncher} "$out/bin/vesktop"
-      substitute ${pkgs.vesktop}/share/applications/vesktop.desktop \
+      substitute ${upstreamVesktop}/share/applications/vesktop.desktop \
         "$out/share/applications/vesktop.desktop" \
         --replace-fail 'Exec=vesktop %U' 'Exec=${lib.getExe vesktopLauncher} %U'
     '';
@@ -43,12 +45,12 @@ in
       dotfiles.vpnizedApps.registered = [ "vesktop" ];
       home.packages = [ vesktop ];
 
-      # Vesktop's two wrappers exec Nixpkgs' Electron 43, whose sandbox needs a
+      # Vesktop's wrappers exec Electron from the same pin, whose sandbox needs a
       # user namespace. Applications sharing that Electron share the profile,
       # and usedBy fails the build if Vesktop moves to another Electron.
-      dotfiles.apparmor.usernsAllowances."electron-${lib.versions.major pkgs.electron_43.version}" = {
-        executable = "${pkgs.electron_43.unwrapped}/libexec/electron/electron";
-        usedBy = [ pkgs.vesktop ];
+      dotfiles.apparmor.usernsAllowances."electron-${lib.versions.major electron.version}" = {
+        executable = "${electron.unwrapped}/libexec/electron/electron";
+        usedBy = [ upstreamVesktop ];
       };
 
       # Live-editable, so changes made in Vesktop's UI land in the repository.
