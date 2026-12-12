@@ -41,10 +41,10 @@ in
   };
 
   # LazyGit creates an empty config on first launch, which would block linking.
-  home.activation.retireEmptyLazygitConfig = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
+  home.activation.removeEmptyLazygitConfig = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
     lazygitConfig=${lib.escapeShellArg lazygitConfig}
     if [[ -f "$lazygitConfig" && ! -L "$lazygitConfig" && ! -s "$lazygitConfig" ]]; then
-      run mv -n -- "$lazygitConfig" "$lazygitConfig.pre-home-manager"
+      run rm -- "$lazygitConfig"
     fi
   '';
 
