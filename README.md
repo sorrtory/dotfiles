@@ -238,21 +238,53 @@ still needs phase 10 on Ubuntu, or they abort at startup.
 
 ### Downloading and converting
 
-Two commands. `download` fetches, `convert-to` works on files already on disk.
+#### Download
+
+`download` picks a backend and output type from the URL. Use `--using BACKEND`
+to choose the backend yourself, `--as TYPE` to choose its output, and `--` to
+pass options to the backend.
 
 ```bash
-download 'https://youtu.be/...'                  # video via yt-dlp
-download 'https://soundcloud.com/artist/track'  # audio via yt-dlp
-download 'https://artist.bandcamp.com/album/...' # audio via yt-dlp
-download 'https://www.pinterest.com/pin/...'    # original media via gallery-dl
-download 'https://drive.google.com/file/d/...'  # file via gdown
-download 'https://disk.yandex.ru/d/...'         # file via aria2c
-download --as mp3 'https://youtu.be/...'        # extracted and encoded
-download --as mp3 'https://youtu.be/...' -- --no-embed-thumbnail # skip artwork
-download --as jpg 'https://www.pinterest.com/pin/...' # still images re-encoded
-download --using gallery-dl 'https://example.org/post/...' # override the guess
-download --as mp4 URL -- --playlist-items 1-3   # yt-dlp option after --
+download 'https://www.mediafire.com/folder/...'    # detect mdrs
+download --using gallery-dl URL -- -D ./images    # choose a backend and destination
+download --as mp3 'https://youtu.be/...'           # request MP3 from yt-dlp
+download --using yandex-disk 'https://short.example/link' # follow redirects
+download --no-proxy 'https://disk.yandex.ru/d/...' # direct lookup and transfer
+```
 
+| Backend | Automatic selection | Default result |
+|---|---|---|
+| `yt-dlp` | YouTube, Vimeo, TikTok, Twitch, SoundCloud, Bandcamp | Video. SoundCloud and Bandcamp default to audio. |
+| `gallery-dl` | Pinterest, Instagram, Imgur, Pixiv, ArtStation, DeviantArt, Flickr, e621, Danbooru | Original media in the current directory. |
+| `spotdl` | Spotify links, Spotify URIs, and the `saved` query | MP3 with Spotify metadata. Use `--spotify-meta` to match a YouTube link. |
+| `gdown` | Google Drive and Docs | Files or folders. One URL per run. |
+| `mdrs` | Public MediaFire file and folder shares, including `mediafire.com/?KEY` | Original files and subfolders under a fresh `mediafire.*` directory. |
+| `aria2c` | Direct file URLs, MediaFire CDN links, public Yandex.Disk file shares | Source files. Yandex shares are resolved through the Disk API first. |
+
+Use `--using yandex-disk` for links that redirect to a public Yandex.Disk file.
+The redirect lookup, Disk API request, and aria2c transfer share a proxy setting.
+Unknown sites open a backend picker in a terminal. In scripts, use `--using`
+for unknown sites. To batch URLs, use a single backend and a common output
+type. Run `download --help` for supported output types and destination flags.
+
+- `--no-proxy` and `PROXY= download URL` run directly. Otherwise requests use
+  `$PROXY`, including the Yandex.Disk API lookup.
+- Use `--cookies FILE`, `--cookies-from-browser BROWSER`, or `-f` for Firefox
+  when the backend supports it. With gdown, treat
+  `~/.cache/gdown/cookies.txt` as a login credential.
+- For MediaFire, `-- -o DIR` chooses the destination or resumes there. Use a
+  new directory for a different download because mdrs can replace files at
+  the same paths. Add `-m 1` after `--` to reduce the chance of rate limiting.
+  Check the summary for individual failures.
+- `--slow` gives gallery-dl 2–4 second pauses between requests and before
+  each download. `--as jpg` and `--as png` remove originals after successful
+  conversion and leave videos and animations alone. PNG conversion skips JPEGs.
+- yt-dlp embeds audio artwork except for WAV and raw AAC. Use
+  `-- --no-embed-thumbnail` to skip artwork.
+
+#### Convert local files
+
+```bash
 convert-to mp3 *.m4a
 convert-to mp4 clip.mkv        # remux if the codecs fit, else transcode
 convert-to mp4 song.mp3        # cover art plus audio, as a still video
@@ -262,47 +294,9 @@ convert-to gif clip.mp4        # two-pass palette, 15 fps, 480px wide
 convert-to jpg *.png *.webp    # still images through ImageMagick
 ```
 
-The URL chooses the backend and its normal result. `--as` asks that backend for
-another result; `--using` overrides the backend. YouTube, Vimeo, TikTok and Twitch default to video, SoundCloud and Bandcamp to audio,
-Spotify to MP3, and Pinterest, Instagram, Imgur, Pixiv, ArtStation,
-DeviantArt, Flickr, e621 and Danbooru to gallery-dl's published media. Google Drive uses gdown;
-ordinary direct file URLs use aria2c. For an unknown site, `download` offers an
-interactive backend picker. Scripts must specify `--using` instead.
-
-yt-dlp audio results embed the source's artwork by default, for SoundCloud,
-Bandcamp, YouTube and other yt-dlp sources. WAV and raw AAC cannot carry
-artwork through yt-dlp, so `--as wav` and `--as aac` skip it. Add
-`-- --no-embed-thumbnail` to leave artwork out of any other audio result.
-
-Backend options go after `--`, untouched. `--cookies FILE` and
-`--cookies-from-browser BROWSER` work before the URL and are translated for the
-chosen backend. Cookies are off by default; retry with `download -f URL`
-(`--firefox`) to use Firefox cookies. Files land directly in the current directory;
-gallery-dl's site and album subfolders are disabled by default. Use the backend's
-own destination option (`-P` for yt-dlp, `-D` for gallery-dl, `-d` for aria2c,
-`-O` for gdown). `PROXY= download URL` runs direct. `--spotify-meta` sends a
-YouTube link to spotdl for Spotify tags. Multiple URLs must use the same
-backend and default result; gdown takes one URL per invocation.
-With gdown, `--cookies-from-browser` copies the Google session into
-`~/.cache/gdown/cookies.txt`; treat that file as a login credential.
-
-Public Yandex.Disk links are resolved through the Disk API before aria2c
-receives the temporary file URL. The API request follows `PROXY` as well.
-Yandex may refuse downloads when the owner disabled them or the public link
-reached its download limit.
-
-`download --as jpg` and `download --as png` remove each original they converted, and only
-after the new file exists and is not empty; videos and animations are left
-alone. `download --as png` skips JPEG sources, because re-encoding a lossy image
-into a lossless container only makes it bigger. `convert-to` never removes
-anything unless asked with `-R`/`--replace`, and refuses the whole batch before
-encoding if an output already exists — `--force` overrides. With `-R` the
-output takes the input's place: `convert-to mp3 -R song.mp3 --cover art.jpg`
-rewrites `song.mp3`, and `convert-to mp3 -R *.flac` deletes each flac once its
-mp3 is written and non-empty.
-
-`gif` is deliberately a `convert-to` target only: a one-pass GIF bands visibly,
-so download the clip first.
+`convert-to` refuses the whole batch if an output already exists. Use
+`--force` to overwrite or `-R` / `--replace` to put the output in place of
+the input after a successful conversion. For GIFs, download the clip first.
 
 ### Website mirrors
 

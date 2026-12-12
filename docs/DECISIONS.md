@@ -132,6 +132,14 @@ No downloader is a wrapped program of the local proxy, because none needs to be.
 
 Fetching and converting are two commands, `download` and `convert-to`. `download [--as TYPE|EXTENSION] [--using BACKEND] URL... [-- BACKEND_OPTIONS...]` chooses a backend from the source URL, then asks it for an output result. `--as` does not silently select a backend, so a Pinterest video can still be fetched by gallery-dl; `--using` overrides a wrong guess or handles a site not in the table. The table records operator defaults rather than copying the downloaders' supported-site lists: YouTube/Vimeo/TikTok/Twitch are yt-dlp video, SoundCloud and Bandcamp are yt-dlp audio, Spotify and `saved` are spotdl MP3, Pinterest/Instagram/Imgur/Pixiv/ArtStation/DeviantArt/Flickr/e621/Danbooru are gallery-dl published media, Google Drive is gdown, Yandex.Disk and direct file URLs are aria2c. An unknown HTTP site opens an fzf backend picker only on a terminal; a noninteractive caller must use `--using`. The command prints the chosen result and backend before starting. An explicit result that the chosen backend cannot produce fails before any download.
 
+MediaFire share links use `mdrs`, supplied by `mediafire_rs` from the unstable
+pin. The base pin lacks that package and carries curl-impersonate 1.5.6. The
+unstable version supports the Chrome profile requested by mdrs, so both
+executables are runtime inputs of `download`. This lets mdrs locate its helper
+on PATH. The API client and file transfers both receive `PROXY` through the
+process environment. MediaFire's direct CDN URLs use aria2c. A fresh output
+directory by default protects existing files from mdrs's resume behavior.
+
 Backend-specific options follow `--`, which leaves `--as`, `--using`, `--cookies`, and `--cookies-from-browser` unambiguous. Multiple URLs can share one invocation when they resolve to one backend and one default result; gdown's CLI accepts only one URL. Spotify cannot yield an untouched source stream, so MP3 is its default, and `--spotify-meta` opts a YouTube link into spotdl's metadata matching. A public Yandex.Disk share link is resolved through its download API just before aria2c starts; that API request uses `PROXY` too. gdown handles Google's confirmation and cookie flow itself rather than copying its changing Drive scraping logic into the shell script. These URL defaults deliberately replace the original type-first interface, which forced backend choice from the requested format and made gallery-dl video links awkward.
 The two commands never call each other. A downloader asked for a format is better at producing it than a later re-encode, because it still holds the source streams, chapters and metadata; `convert-to` is for files already on disk. Only images need our own converter, because gallery-dl has no image post-processor at all and upstream's documented answer is to drive ImageMagick through `--exec`.
 

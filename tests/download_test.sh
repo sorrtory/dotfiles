@@ -12,7 +12,7 @@ unset PROXY HTTP_PROXY HTTPS_PROXY ALL_PROXY http_proxy https_proxy all_proxy
 # own line, so an assertion reads exactly what the dispatcher built. Nothing
 # here touches the network.
 mkdir -p "$root/bin"
-for backend in yt-dlp gallery-dl aria2c spotdl gdown; do
+for backend in yt-dlp gallery-dl aria2c spotdl gdown mdrs; do
   cat >"$root/bin/$backend" <<EOF
 #!/usr/bin/env bash
 { printf '$backend\n'; printf '%s\n' "\$@"; } >"\$RECORDING"
@@ -170,6 +170,41 @@ run --cookies-from-browser firefox 'https://docs.google.com/document/d/abc/edit'
 
 PROXY= HTTPS_PROXY=http://leak:3128 run 'https://drive.google.com/file/d/abc/view' >/dev/null
 [[ $(<"$root/recording.env") == unset ]] || fail 'direct gdown should clear ambient proxy variables'
+
+mediafire_folder='https://www.mediafire.com/folder/h2tkt00f7s2sh/example'
+mediafire_file='https://www.mediafire.com/file/j2tq12gr15jhq2r/example.zip/file'
+output=$(cd "$root" && run "$mediafire_folder" "$mediafire_file" 2>&1)
+mapfile -t mdrs_args <"$root/recording"
+[[ ${mdrs_args[0]} == mdrs && ${mdrs_args[1]} == --output &&
+  ${mdrs_args[2]} == ./mediafire.* && -d $root/${mdrs_args[2]} &&
+  ${mdrs_args[3]} == "$mediafire_folder" && ${mdrs_args[4]} == "$mediafire_file" ]] ||
+  fail "MediaFire share links should use mdrs in a fresh directory: $(recorded)"
+[[ $output == *"resume with the same links and -- -o ${mdrs_args[2]} -m 1"* ]] ||
+  fail "MediaFire should show how to resume in the generated directory: $output"
+[[ $(<"$root/recording.env") == 'http://p:3128' ]] ||
+  fail 'mdrs should see PROXY in its environment'
+
+PROXY='' HTTPS_PROXY=http://leak:3128 run --using mdrs "$mediafire_file" -- -o "$root/out dir" -m 2 >/dev/null
+[[ $(recorded) == "mdrs -o $root/out dir -m 2 $mediafire_file " ]] ||
+  fail "mdrs should preserve native options after --: $(recorded)"
+[[ $(<"$root/recording.env") == unset ]] || fail 'direct mdrs should clear ambient proxy variables'
+
+legacy_folder='http://www.mediafire.com/?r27dqebrn08ej'
+legacy_file='https://mediafire.com/?j2tq12gr15jhq2r'
+run "$legacy_folder" "$legacy_file" -- -o "$root/out" >/dev/null
+[[ $(recorded) == "mdrs -o $root/out https://www.mediafire.com/folder/r27dqebrn08ej https://www.mediafire.com/file/j2tq12gr15jhq2r " ]] ||
+  fail "legacy MediaFire links should reach mdrs as share paths: $(recorded)"
+
+run --using aria2c "$legacy_folder" >/dev/null
+[[ $(recorded) == aria2c\ *"$legacy_folder "* ]] ||
+  fail 'legacy MediaFire normalization should apply only to mdrs'
+
+run 'https://download123.mediafire.com/token/key/readme.txt' >/dev/null
+[[ $(recorded) == 'aria2c '* ]] || fail 'a MediaFire CDN URL should use aria2c'
+
+output=$(run -f "$mediafire_folder" 2>&1) && fail 'mdrs should reject browser cookies'
+[[ $output == *'mdrs does not support --cookies-from-browser'* && ! -s $root/recording ]] ||
+  fail "unexpected mdrs cookie handling: $output"
 
 output=$(run 'https://example.org/page' 2>&1) && fail 'an unknown site without a terminal should stop'
 [[ $output == *'use --using'* ]] || fail "unknown-site help should name the override: $output"

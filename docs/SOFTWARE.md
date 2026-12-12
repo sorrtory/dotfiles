@@ -286,15 +286,16 @@ and all local Docker data.
 
 ### `download`
 
-- **Purpose:** Fetch media through one front door.
+- **Purpose:** Download media and files with automatic or explicit backend selection.
 - **State:** Active.
 - **Owner:** [scripts module](../modules/scripts.nix).
 
-Personal script exposed in `~/.local/bin`; the URL chooses yt-dlp, gallery-dl,
-aria2c, spotdl or gdown; `--as` selects a supported result, and
-`$PROXY` follows the chosen backend.
+Home Manager exposes the command as `~/.local/bin/download`. Use
+`download --using BACKEND URL` to choose a downloader. See the
+[backend table](../README.md#download) for supported backends and defaults.
 
-The command source is the [download script](../scripts/bin/download.sh).
+The scripts module includes mdrs and its HTTP helper from the unstable pin
+as runtime inputs for MediaFire shares. [Command source](../scripts/bin/download.sh) · [mediafire_rs](https://github.com/NicKoehler/mediafire_rs)
 
 ### ExifTool
 
@@ -929,7 +930,7 @@ gate asks it whether a staged file is encrypted.
 - **Used by:** [download command](../scripts/bin/download.sh).
 
 Backend of `download` for Spotify URLs and the `saved` query, from the
-unstable pin; a YouTube URL reaches it only with `--spotify-meta`.
+unstable pin. For a YouTube URL, use `--spotify-meta` or `--using spotdl`.
 
 The unstable package input is declared in [flake.nix](../flake.nix).
 

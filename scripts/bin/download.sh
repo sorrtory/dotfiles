@@ -3,59 +3,51 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: download [--as TYPE|EXTENSION] [--using BACKEND] URL... [-- BACKEND_OPTIONS...]
+Usage: download [OPTIONS] URL... [-- BACKEND_OPTIONS...]
 
-The URL picks a downloader. With no --as, use its normal result.
-Use --as to request a different result where that downloader supports it:
-
-  original                           backend's published media, unchanged
-  audio                              best audio stream, untouched
-  mp3 m4a opus flac wav aac          extracted and encoded
-  alac vorbis ogg
-  video                              best video, untouched
-  mp4 mkv webm mov                   recoded
-  jpg png                            still images re-encoded
-  file                               any plain file
-
-Known sites include YouTube/Vimeo/TikTok/Twitch (video), SoundCloud/Bandcamp (audio),
-Spotify (mp3), Pinterest/Instagram/Imgur/Pixiv and other galleries,
-Google Drive (gdown), and Yandex.Disk (aria2c after public-link resolution).
-Direct file URLs use aria2c.
-An unknown site opens a backend picker in a terminal. In a script, use --using.
-yt-dlp audio results carry the source's artwork, except WAV and raw AAC, which
-cannot hold it. Add -- --no-embed-thumbnail to leave it out.
-
-  download 'https://youtu.be/...'
-  download -f 'https://youtu.be/...'  # retry with Firefox cookies
+  download 'https://www.mediafire.com/folder/...'
+  download --using gallery-dl URL -- -D ./images
+  download --using yandex-disk 'https://short.example/link'
   download --as mp3 'https://youtu.be/...'
-  download 'https://artist.bandcamp.com/album/...'
-  download --as mp3 'https://youtu.be/...' -- --no-embed-thumbnail
-  download --as jpg 'https://www.pinterest.com/pin/...'
-  download --using gallery-dl 'https://example.org/post/...'
-  download --as mp4 URL -- --playlist-items 1-3
+  download --no-proxy 'https://disk.yandex.ru/d/...'
 
-Backend options go after -- and are passed untouched. --cookies FILE and
---cookies-from-browser BROWSER are translated for the chosen backend.
---slow paces gallery-dl requests and downloads.
-Cookies are off by default. -f / --firefox uses cookies from Firefox.
-Files land directly in the current directory, without gallery-dl's site folders.
-Use backend options for destinations:
--P for yt-dlp, -D for gallery-dl, -d for aria2c, -O for gdown.
-Gallery videos retry unavailable fragments and fail if any remain missing.
-Rerun the same command to resume a failed download from its partial files.
+The URL picks a backend and its default output. Use --using BACKEND to
+choose one explicitly. For unknown sites, use the terminal picker or --using.
 
---spotify-meta sends a YouTube link to spotdl for Spotify tags. spotdl's
-default output is mp3; --as can select another supported audio extension.
+  yt-dlp       Video from YouTube, Vimeo, TikTok and Twitch, or audio from
+               SoundCloud and Bandcamp.
+  gallery-dl   Original media from Pinterest, Instagram, Imgur, Pixiv and
+               other galleries.
+  spotdl       MP3 with Spotify metadata from Spotify links or the saved query.
+  gdown        Google Drive and Docs files or folders. One URL per run.
+  mdrs         MediaFire files and folders in a fresh mediafire.* directory.
+  aria2c       Direct file URLs and recognized Yandex.Disk links.
 
-Downloads go through the local proxy in $PROXY. Use --no-proxy or PROXY=
-for a direct run:
+Use --using yandex-disk for links that redirect to a public Yandex.Disk share.
 
-  PROXY= download --as mp4 URL
+Options
+  --as TYPE                       Choose a result supported by the backend.
+  --spotify-meta                  Match a YouTube link using Spotify metadata.
+  --slow                          Pace gallery-dl requests and downloads.
+  --cookies FILE                  Use a cookie jar.
+  --cookies-from-browser BROWSER  Read cookies from a supported browser.
+  -f, --firefox                   Read Firefox cookies.
+  --no-proxy                      Use a direct connection.
+  --                              Pass the remaining options to the backend.
 
-gif is not here: a one-pass GIF bands visibly, so use convert-to gif on a
-downloaded clip instead.
+Results for --as
+  yt-dlp      original, audio, video, mp3, m4a, opus, flac, wav, aac, alac,
+              vorbis (ogg), mp4, mkv, webm, mov
+  spotdl      mp3, flac, ogg, opus, m4a, wav
+  gallery-dl  original, jpg, png
+  File backends accept file or original. Use convert-to gif on a local clip.
 
-Use --using yandex-disk to follow redirects to a public share.
+Destination options go after --, such as -P for yt-dlp, -D for gallery-dl,
+-d for aria2c, -O for gdown, or -o for mdrs. Use --no-proxy or PROXY= to
+bypass the proxy configured in $PROXY.
+
+For MediaFire, rerun with -- -o DIR to resume in the same directory.
+Add -m 1 after -- to download one file at a time and reduce rate limiting.
 USAGE
 }
 
@@ -177,7 +169,7 @@ gif) die "gif is a convert-to target: try 'download URL' then 'convert-to gif FI
 *) die "unknown --as value '$as'; run 'download --help' for the list" ;;
 esac
 case $using in
-'' | yt-dlp | gallery-dl | aria2c | yandex-disk | spotdl | gdown) ;;
+'' | yt-dlp | gallery-dl | aria2c | yandex-disk | spotdl | gdown | mdrs) ;;
 *) die "unknown backend '$using'. Run 'download --help' for the list" ;;
 esac
 
@@ -221,6 +213,11 @@ guess_source() {
     guessed_backend=gallery-dl; guessed_as=original
   elif host_matches_any "$host" drive.google.com docs.google.com; then
     guessed_backend=gdown; guessed_as='file'
+  elif [[ $host =~ ^download[0-9]+\.mediafire(cdn)?\.com$ ]]; then
+    guessed_backend=aria2c; guessed_as='file'
+  elif host_matches_any "$host" mediafire.com &&
+    [[ $url =~ ^https?://[^/]+/(file|file_premium|folder|download)/ ]]; then
+    guessed_backend=mdrs; guessed_as='file'
   elif is_yandex_link "$url"; then
     guessed_backend=aria2c; guessed_as='file'
   else
@@ -250,15 +247,25 @@ pick_backend() {
 
 backend=''
 default_as=''
-for url in "${urls[@]}"; do
-  guess_source "$url"
+for index in "${!urls[@]}"; do
+  url=${urls[index]}
+  mediafire_url=$url
+  # mdrs reads keys from a share path, while older MediaFire links put them in the query.
+  if [[ $url =~ ^https?://(www\.)?mediafire\.com/?\?([a-zA-Z0-9]{13}|[a-zA-Z0-9]{15})$ ]]; then
+    key=${BASH_REMATCH[2]}
+    case ${#key} in
+    13) mediafire_url="https://www.mediafire.com/folder/$key" ;;
+    15) mediafire_url="https://www.mediafire.com/file/$key" ;;
+    esac
+  fi
+  guess_source "$mediafire_url"
   source_backend=$guessed_backend
   if [[ -n $using ]]; then
     guessed_backend=$using
     case $using in
     yt-dlp) [[ $source_backend == yt-dlp ]] || guessed_as=video ;;
     gallery-dl) guessed_as=original ;;
-    aria2c | yandex-disk | gdown) guessed_as='file' ;;
+    aria2c | yandex-disk | gdown | mdrs) guessed_as='file' ;;
     spotdl) guessed_as=mp3 ;;
     esac
   elif ((spotify_meta)); then
@@ -271,6 +278,9 @@ for url in "${urls[@]}"; do
   fi
   backend=$guessed_backend
   default_as=$guessed_as
+  if [[ $backend == mdrs ]]; then
+    urls[index]=$mediafire_url
+  fi
 done
 [[ -n $as ]] || as=$default_as
 [[ $slow == 0 || $backend == gallery-dl ]] || die '--slow requires gallery-dl'
@@ -286,7 +296,7 @@ gallery-dl)
   original | jpg | png) ;;
   *) die "gallery-dl cannot produce --as $as; use original, jpg or png" ;;
   esac ;;
-aria2c | yandex-disk | gdown)
+aria2c | yandex-disk | gdown | mdrs)
   [[ $as == file || $as == original ]] || die "$backend keeps the source file; use --as file or omit --as" ;;
 spotdl)
   case $as in
@@ -309,6 +319,7 @@ esac
 if [[ -n $browser ]]; then
   case $backend in
   aria2c | yandex-disk | spotdl) die "$backend cannot read a browser's cookie store; export it and pass --cookies FILE" ;;
+  mdrs) die 'mdrs does not support --cookies-from-browser' ;;
   esac
   rest+=(--cookies-from-browser "$browser")
 fi
@@ -316,6 +327,7 @@ if [[ -n $cookies ]]; then
   case $backend in
   aria2c | yandex-disk) rest+=(--load-cookies "$cookies") ;;
   spotdl) rest+=(--cookie-file "$cookies") ;;
+  mdrs) die 'mdrs does not support --cookies' ;;
   *) rest+=(--cookies "$cookies") ;;
   esac
 fi
@@ -459,6 +471,25 @@ gdown)
   command=(gdown)
   [[ -z $proxy ]] || command+=(--proxy "$proxy")
   ;;
+mdrs)
+  command=(mdrs)
+  # mdrs treats existing files as partial downloads, so default to a fresh directory.
+  needs_destination=1
+  for option in "${backend_options[@]}"; do
+    case $option in
+    --) break ;;
+    --output | --output=* | -o* | -r*o* | --help | -h | --version | -V)
+      needs_destination=0
+      break ;;
+    esac
+  done
+  if ((needs_destination)); then
+    destination=$(mktemp -d -- ./mediafire.XXXXXXXX) || die 'could not create the MediaFire download directory'
+    printf 'download: saving MediaFire files to %s\n' "$destination" >&2
+    printf 'download: resume with the same links and -- -o %q -m 1 to reduce rate limiting\n' "$destination" >&2
+    command+=(--output "$destination")
+  fi
+  ;;
 esac
 
 if [[ -n $proxy ]]; then
@@ -466,7 +497,8 @@ if [[ -n $proxy ]]; then
   # through spotapi, YouTube Music through ytmusicapi — read the environment
   # instead, and a desktop launcher's environment may carry no proxy at all,
   # so PROXY is handed to them there. Both lookups are region-blocked here.
-  if [[ $backend == spotdl ]]; then
+  # mdrs also reads this environment for both its API requests and file transfers.
+  if [[ $backend == spotdl || $backend == mdrs ]]; then
     exec env HTTP_PROXY="$proxy" HTTPS_PROXY="$proxy" \
       http_proxy="$proxy" https_proxy="$proxy" \
       "${command[@]}" ${rest[@]+"${rest[@]}"}

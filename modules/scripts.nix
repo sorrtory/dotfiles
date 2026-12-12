@@ -37,8 +37,11 @@ let
       pkgs.fzf
       pkgs.imagemagick
       pkgs.jq
+      # mdrs looks for this helper before trying to fetch a copy at runtime.
+      unstablePkgs.curl-impersonate
       unstablePkgs.gallery-dl
       unstablePkgs.gdown
+      unstablePkgs.mediafire_rs
       unstablePkgs.spotdl
     ];
     text = builtins.readFile ../scripts/bin/download.sh;
