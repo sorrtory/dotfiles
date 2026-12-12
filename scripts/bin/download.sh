@@ -54,6 +54,8 @@ for a direct run:
 
 gif is not here: a one-pass GIF bands visibly, so use convert-to gif on a
 downloaded clip instead.
+
+Use --using yandex-disk to follow redirects to a public share.
 USAGE
 }
 
@@ -175,8 +177,8 @@ gif) die "gif is a convert-to target: try 'download URL' then 'convert-to gif FI
 *) die "unknown --as value '$as'; run 'download --help' for the list" ;;
 esac
 case $using in
-'' | yt-dlp | gallery-dl | aria2c | spotdl | gdown) ;;
-*) die "unknown backend '$using'; choose yt-dlp, gallery-dl, aria2c, spotdl or gdown" ;;
+'' | yt-dlp | gallery-dl | aria2c | yandex-disk | spotdl | gdown) ;;
+*) die "unknown backend '$using'. Run 'download --help' for the list" ;;
 esac
 
 # Match a listed domain or one of its subdomains, never a lookalike suffix.
@@ -187,6 +189,11 @@ host_matches_any() {
     [[ $host == "$domain" || $host == *".$domain" ]] && return 0
   done
   return 1
+}
+
+is_yandex_link() {
+  [[ $1 =~ ^https?://([[:alnum:].-]+)/ ]] &&
+    host_matches_any "${BASH_REMATCH[1],,}" disk.yandex.ru disk.yandex.com yadi.sk
 }
 
 # This table expresses the operator's default result for a source, not a
@@ -214,7 +221,7 @@ guess_source() {
     guessed_backend=gallery-dl; guessed_as=original
   elif host_matches_any "$host" drive.google.com docs.google.com; then
     guessed_backend=gdown; guessed_as='file'
-  elif host_matches_any "$host" disk.yandex.ru disk.yandex.com yadi.sk; then
+  elif is_yandex_link "$url"; then
     guessed_backend=aria2c; guessed_as='file'
   else
     path=${url%%[?#]*}
@@ -229,9 +236,9 @@ guess_source() {
 
 pick_backend() {
   [[ -t 0 && -t 2 ]] ||
-    die "cannot guess '$1' without a terminal; use --using yt-dlp, gallery-dl or aria2c"
+    die "cannot guess '$1' without a terminal, so use --using BACKEND (see 'download --help')"
   local choice
-  choice=$(printf '%s\n' 'yt-dlp  video/audio' 'gallery-dl  galleries/posts' 'aria2c  plain file' |
+  choice=$(printf '%s\n' 'yt-dlp  video/audio' 'gallery-dl  galleries/posts' 'aria2c  direct files' |
     fzf --height=8 --layout=reverse --no-multi --prompt='Downloader > ') || exit 130
   [[ -n $choice ]] || exit 130
   case $choice in
@@ -251,7 +258,7 @@ for url in "${urls[@]}"; do
     case $using in
     yt-dlp) [[ $source_backend == yt-dlp ]] || guessed_as=video ;;
     gallery-dl) guessed_as=original ;;
-    aria2c | gdown) guessed_as='file' ;;
+    aria2c | yandex-disk | gdown) guessed_as='file' ;;
     spotdl) guessed_as=mp3 ;;
     esac
   elif ((spotify_meta)); then
@@ -279,7 +286,7 @@ gallery-dl)
   original | jpg | png) ;;
   *) die "gallery-dl cannot produce --as $as; use original, jpg or png" ;;
   esac ;;
-aria2c | gdown)
+aria2c | yandex-disk | gdown)
   [[ $as == file || $as == original ]] || die "$backend keeps the source file; use --as file or omit --as" ;;
 spotdl)
   case $as in
@@ -301,19 +308,17 @@ esac
 
 if [[ -n $browser ]]; then
   case $backend in
-  aria2c | spotdl) die "$backend cannot read a browser's cookie store; export it and pass --cookies FILE" ;;
+  aria2c | yandex-disk | spotdl) die "$backend cannot read a browser's cookie store; export it and pass --cookies FILE" ;;
   esac
   rest+=(--cookies-from-browser "$browser")
 fi
 if [[ -n $cookies ]]; then
   case $backend in
-  aria2c) rest+=(--load-cookies "$cookies") ;;
+  aria2c | yandex-disk) rest+=(--load-cookies "$cookies") ;;
   spotdl) rest+=(--cookie-file "$cookies") ;;
   *) rest+=(--cookies "$cookies") ;;
   esac
 fi
-rest+=("${backend_options[@]}" "${urls[@]}")
-
 if [[ $backend == gdown && ${#urls[@]} -ne 1 ]]; then
   die 'gdown accepts one URL per invocation'
 fi
@@ -337,18 +342,34 @@ resolve_yt_dlp() {
 proxy=${PROXY:-}
 declare -a command=()
 
+yandex_curl() {
+  env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY -u http_proxy -u https_proxy -u all_proxy \
+    curl -q --fail --silent --show-error --max-time 20 --proxy "$proxy" "$@"
+}
+
+# Stop at the share link so curl never fetches the Yandex landing page.
+follow_yandex_redirects() {
+  local url=$1 hops=0
+  while ! is_yandex_link "$url"; do
+    [[ $url == http://* || $url == https://* ]] ||
+      die "expected an HTTP(S) link to Yandex.Disk: $1"
+    ((hops < 8)) || die "too many redirects before Yandex.Disk: $1"
+    hops=$((hops + 1))
+    url=$(yandex_curl --proto '=http,https' --globoff --max-filesize 1048576 \
+      --output /dev/null --write-out '%{redirect_url}' -- "$url") ||
+      die "could not follow redirect to Yandex.Disk: $1"
+    [[ -n $url ]] || die "link did not redirect to Yandex.Disk: $1"
+  done
+  printf '%s' "$url"
+}
+
 # The public-link resolution follows wldhx/yadisk-direct's approach:
 # https://github.com/wldhx/yadisk-direct/blob/master/wldhx/yadisk_direct/main.py
-# A Yandex.Disk share page is not the file URL aria2c needs. Resolve only
-# recognized public share links, leaving ordinary file URLs and options alone.
 # curl encodes the whole link as public_key; interpolation into the API URL
 # would break links containing their own query string.
 resolve_yandex_link() {
   local response href
-  if ! response=$(env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
-    -u http_proxy -u https_proxy -u all_proxy \
-    curl -q --fail --silent --show-error --max-time 20 --proxy "$proxy" \
-      --get --data-urlencode "public_key=$1" \
+  if ! response=$(yandex_curl --get --data-urlencode "public_key=${1/#http:/https:}" \
       'https://cloud-api.yandex.net/v1/disk/public/resources/download'); then
     die "could not resolve Yandex.Disk link: $1"
   fi
@@ -358,20 +379,20 @@ resolve_yandex_link() {
   printf '%s' "$href"
 }
 
-if [[ $backend == aria2c ]]; then
-  declare -a resolved=()
+if [[ $backend == aria2c || $backend == yandex-disk ]]; then
   yandex_link=0
-  for argument in "${rest[@]}"; do
-    case $argument in
-    https://disk.yandex.ru/* | https://disk.yandex.com/* | https://yadi.sk/*)
-      resolved+=("$(resolve_yandex_link "$argument")")
+  for index in "${!urls[@]}"; do
+    url=${urls[index]}
+    if [[ $backend == yandex-disk ]]; then
+      url=$(follow_yandex_redirects "$url")
+    fi
+    if is_yandex_link "$url"; then
+      urls[index]=$(resolve_yandex_link "$url")
       yandex_link=1
-      ;;
-    *) resolved+=("$argument") ;;
-    esac
+    fi
   done
-  rest=("${resolved[@]}")
 fi
+rest+=("${backend_options[@]}" "${urls[@]}")
 
 case $backend in
 yt-dlp)
@@ -418,7 +439,7 @@ gallery-dl)
   png) command+=(--exec "$(converter png 'webp|avif|jxl|heic|heif')") ;;
   esac
   ;;
-aria2c)
+aria2c | yandex-disk)
   # aria2's own default is one connection per server, which would make it no
   # better than wget. Without force-sequential it also treats command-line URLs
   # as mirrors of one file rather than independent downloads. An empty

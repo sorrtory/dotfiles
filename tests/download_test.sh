@@ -23,6 +23,17 @@ done
 
 cat >"$root/bin/curl" <<'EOF'
 #!/usr/bin/env bash
+case ${!#} in
+https://links.example/start)
+  printf '%s\n' "$@" >"$RECORDING.redirect"
+  printf '%s' 'https://links.example/next'
+  exit
+  ;;
+https://links.example/next)
+  printf '%s' "${YANDEX_REDIRECT-https://disk.yandex.ru/d/abc?foo=one&bar=two}"
+  exit
+  ;;
+esac
 printf '%s\n' "$@" >"$RECORDING.curl"
 printf '%s\n' "${HTTPS_PROXY-unset}" >"$RECORDING.curl-env"
 [[ ${YANDEX_CURL_FAIL:-0} == 0 ]] || exit 22
@@ -191,6 +202,22 @@ grep -Fxq -- '--data-urlencode' "$root/recording.curl" ||
   fail 'the public key must use curl URL encoding'
 grep -Fxq -- 'http://p:3128' "$root/recording.curl" ||
   fail 'the API request must use PROXY'
+
+short_url='https://links.example/start'
+rm -f "$root/recording.curl"
+run --using yandex-disk "$short_url" -- --referer "$yandex_url" >/dev/null
+grep -Fxq -- 'http://p:3128' "$root/recording.redirect" ||
+  fail 'Yandex.Disk redirect lookups should use PROXY'
+grep -Fxq -- "public_key=$yandex_url" "$root/recording.curl" ||
+  fail 'the Yandex API should receive the redirected share URL'
+[[ $(recorded) == *"--referer $yandex_url https://download.example/file?token=abc "* ]] ||
+  fail "aria2c should receive the resolved file URL and untouched backend options: $(recorded)"
+
+rm -f "$root/recording.curl"
+output=$(YANDEX_REDIRECT='' run --using yandex-disk "$short_url" 2>&1) &&
+  fail 'a redirect that does not reach Yandex.Disk should fail'
+[[ $output == *'did not redirect to Yandex.Disk'* && ! -e $root/recording.curl && ! -s $root/recording ]] ||
+  fail "a non-Yandex redirect must stop before calling the API or aria2c: $output"
 
 PROXY= HTTPS_PROXY=http://leak:3128 run --as file --using aria2c 'https://yadi.sk/i/abc' >/dev/null
 [[ $(<"$root/recording.curl-env") == unset ]] ||
