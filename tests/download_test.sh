@@ -198,6 +198,12 @@ PROXY= HTTPS_PROXY=http://leak:3128 run --as file --using aria2c 'https://yadi.s
 grep -Fxq -- '--proxy' "$root/recording.curl" || fail 'curl needs an explicit proxy setting'
 grep -Fxq -- '' "$root/recording.curl" || fail 'curl needs an empty proxy for direct mode'
 
+HTTPS_PROXY=http://leak:3128 run --no-proxy "$yandex_url" >/dev/null
+grep -Fxq -- '' "$root/recording.curl" ||
+  fail '--no-proxy should pass an empty proxy to the Yandex API lookup'
+[[ $(recorded) == 'aria2c --all-proxy  '* && $(<"$root/recording.env") == unset ]] ||
+  fail '--no-proxy should pass an empty proxy to aria2c and clear HTTPS_PROXY'
+
 rm -f "$root/recording.curl"
 run --as file --using aria2c 'https://example.org/file' >/dev/null
 [[ ! -e $root/recording.curl ]] || fail 'ordinary URLs must not call the Disk API'
@@ -466,7 +472,7 @@ output=$(without_yt_dlp "$root/empty" 2>&1 || true)
 run >/dev/null 2>&1 && fail 'no arguments should be a usage error'
 [[ $(run --help) == *'convert-to'* ]] ||
   fail 'help should point at the other command'
-[[ $(run --help) == *'PROXY='* ]] || fail 'help should document the proxy bypass'
+[[ $(run --help) == *'--no-proxy or PROXY='* ]] || fail 'help should document both proxy bypasses'
 
 output=$(run --as mp3 --using yt-dlp 2>&1 || true)
 [[ $output == *'URL'* ]] || fail "a type with no URL should ask for one: $output"

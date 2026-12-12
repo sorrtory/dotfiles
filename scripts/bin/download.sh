@@ -47,7 +47,8 @@ Rerun the same command to resume a failed download from its partial files.
 --spotify-meta sends a YouTube link to spotdl for Spotify tags. spotdl's
 default output is mp3; --as can select another supported audio extension.
 
-Downloads go through the local proxy in $PROXY. For a direct run:
+Downloads go through the local proxy in $PROXY. Use --no-proxy or PROXY=
+for a direct run:
 
   PROXY= download --as mp4 URL
 
@@ -154,6 +155,7 @@ while (($#)); do
   --cookies-from-browser=*) browser=${1#*=}; [[ -n $browser ]] || die '--cookies-from-browser needs a browser'; shift ;;
   --spotify-meta) spotify_meta=1; shift ;;
   --slow) slow=1; shift ;;
+  --no-proxy) PROXY=''; shift ;;
   --)
     shift
     backend_options=("$@")
