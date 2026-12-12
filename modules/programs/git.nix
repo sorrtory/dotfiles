@@ -19,9 +19,6 @@
       # zdiff3 keeps the merge base visible alongside both sides, which is what
       # makes a conflict readable without re-deriving what the original said.
       merge.conflictStyle = "zdiff3";
-
-      # Use the terminal palette's magenta slot for untracked paths.
-      color.status.untracked = "magenta";
     };
   };
 
