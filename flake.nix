@@ -41,7 +41,11 @@
       system = "x86_64-linux";
       unstablePkgs = import nixpkgs-unstable { inherit system; };
       claudeCode = claude-code-nix.packages.${system}.default;
-      codex = codex-cli-nix.packages.${system}.default;
+      # codex-cli-nix 0.176.0 still requests libz, removed from its Nixpkgs
+      # input on 2026-12-03. Drop this when upstream switches to zlib.
+      codex = codex-cli-nix.packages.${system}.default.override {
+        libz = codex-cli-nix.inputs.nixpkgs.legacyPackages.${system}.zlib;
+      };
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfreePredicate = package:
