@@ -330,11 +330,17 @@ in
         ];
       };
 
-      # Application keys belong exclusively to Run or Raise. Replacing this
-      # list also releases the old media-key registrations on migration.
-      ${mediaKeys}.custom-keybindings = lib.mapAttrsToList (
-        name: _: "/${mediaKeys}/custom-keybindings/${name}/"
-      ) actionLaunchers;
+      ${mediaKeys} = {
+        play = [ "<Control><Super>space" ];
+        previous = [ "<Control><Super>comma" ];
+        next = [ "<Control><Super>period" ];
+
+        # Application keys belong exclusively to Run or Raise. Replacing this
+        # list also releases the old media-key registrations on migration.
+        custom-keybindings = lib.mapAttrsToList (
+          name: _: "/${mediaKeys}/custom-keybindings/${name}/"
+        ) actionLaunchers;
+      };
 
       "org/gnome/shell/extensions/run-or-raise" = {
         isolate-workspace = false;
