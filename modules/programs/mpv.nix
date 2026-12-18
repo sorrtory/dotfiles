@@ -54,6 +54,7 @@ in
 
     scripts = (with pkgs.mpvScripts; [
       autoload
+      mpris
       reload
       cut
       uosc
