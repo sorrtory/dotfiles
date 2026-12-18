@@ -391,11 +391,12 @@ gnome-extensions disable run-or-raise@edvard.cz
 gnome-extensions enable run-or-raise@edvard.cz
 ```
 
-Nautilus's “Open in Console” (`Ctrl+.`, or `E` in the context menu) opens
-WezTerm. Nautilus hard-codes Ptyxis's D-Bus name for that action, so the
-WezTerm module installs a user D-Bus service that answers to that name and
-starts WezTerm in the folder. Launching Ptyxis from the app grid opens WezTerm
-too. To get the real Ptyxis back, remove
+Nautilus's “Open in Console” (`Ctrl+.`, or `E` in the context menu) opens the
+folder in a new WezTerm tab. If WezTerm is closed, it opens a window.
+Nautilus hard-codes Ptyxis's D-Bus name for that action, so the WezTerm
+module installs a user D-Bus service that answers to that name.
+Launching Ptyxis from the app grid opens WezTerm too. To get the real
+Ptyxis back, remove
 `~/.local/share/dbus-1/services/org.gnome.Ptyxis.service` and sign in again.
 
 Obsidian matching uses its standard vault-name suffix in the window title.

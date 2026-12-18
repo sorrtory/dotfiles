@@ -26,10 +26,8 @@ def directory_for(file):
     return path
 
 
-def open_wezterm(cwd):
-    # A scope of its own keeps WezTerm alive after this service exits and its
-    # unit stops; the new window belongs to WezTerm, not to this shim.
-    command = [WEZTERM, "start", "--cwd", cwd]
+def start_in_scope(command):
+    # A scope of its own keeps WezTerm alive after this service exits.
     try:
         subprocess.Popen(
             ["systemd-run", "--user", "--scope", "--collect", "--quiet", "--", *command],
@@ -53,10 +51,14 @@ class Console(Gio.Application):
             action.connect("activate", lambda *_: self.launch(GLib.get_home_dir()))
             self.add_action(action)
 
-    def launch(self, cwd):
+    def launch(self, cwd, *, new_tab=False):
+        command = [WEZTERM, "start"]
+        if new_tab:
+            command.append("--new-tab")
+        command.extend(["--cwd", cwd])
         self.hold()
         try:
-            open_wezterm(cwd)
+            start_in_scope(command)
         finally:
             self.release()
 
@@ -65,7 +67,7 @@ class Console(Gio.Application):
 
     def do_open(self, files, n_files, hint):
         for file in files:
-            self.launch(directory_for(file))
+            self.launch(directory_for(file), new_tab=True)
 
 
 if __name__ == "__main__":
