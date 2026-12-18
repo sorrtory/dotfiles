@@ -2,7 +2,7 @@
   description = "Cross-distro Home Manager configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # The escape hatch for the individual packages the stable pin cannot serve,
     # reached through `unstablePkgs` rather than as a second base for the user
@@ -17,12 +17,11 @@
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # sops-nix publishes no release branches, only master, so this input
-    # cannot be pinned alongside the nixos-26.05 / release-26.05 pins above.
+    # sops-nix publishes only master, so it tracks master alongside the release pins.
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -41,11 +40,7 @@
       system = "x86_64-linux";
       unstablePkgs = import nixpkgs-unstable { inherit system; };
       claudeCode = claude-code-nix.packages.${system}.default;
-      # codex-cli-nix 0.176.0 still requests libz, removed from its Nixpkgs
-      # input on 2026-12-03. Drop this when upstream switches to zlib.
-      codex = codex-cli-nix.packages.${system}.default.override {
-        libz = codex-cli-nix.inputs.nixpkgs.legacyPackages.${system}.zlib;
-      };
+      codex = codex-cli-nix.packages.${system}.default;
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfreePredicate = package:
@@ -63,7 +58,7 @@
         # Ventoy bundles binaries whose provenance/licensing Nixpkgs cannot
         # verify. Accept this for the selected USB tool, scoped to this version
         # so a package update requires reconsideration. See docs/SOFTWARE.md.
-        config.permittedInsecurePackages = [ "ventoy-1.1.12" ];
+        config.permittedInsecurePackages = [ "ventoy-1.1.18" ];
       };
       # nixpkgs currently carries gitleaks 8.30.1, whose default rules do not
       # detect canonical tokens (upstream issue #2170). The issue is closed but

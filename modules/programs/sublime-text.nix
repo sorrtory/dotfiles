@@ -7,29 +7,6 @@ let
     url = "https://github.com/sublimehq/package_control/releases/download/4.2.8/Package.Control.sublime-package";
     hash = "sha256-jhRvM6SOfELkouk7Dz+f4iguf8u63ZtQL++F0V8FX4M=";
   };
-  # Both plugin hosts of build 4200 link OpenSSL 1.1. Nixpkgs' copy is marked
-  # insecure, so Hydra never caches it and every pin bump compiled it from
-  # source; the tarball already ships the same runtime, so link that instead.
-  # Remove this override, the wrapper's SSL_CERT_FILE with it, once the stable
-  # pin's sublime4 is build 4205 or later: its plugin host links OpenSSL 3.
-  vendoredOpenssl = pkgs.stdenv.mkDerivation {
-    pname = "sublimetext4-vendored-openssl";
-    inherit (pkgs.sublime4) version;
-    src = pkgs.sublime4.unwrapped.src;
-    nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-    installPhase = ''
-      install -Dm755 -t "$out/lib" libssl.so.1.1 libcrypto.so.1.1
-    '';
-  };
-  sublime4 = (pkgs.sublime4.override { openssl_1_1 = vendoredOpenssl; })
-    .overrideAttrs (old: {
-      # The vendored OpenSSL looks for CA certificates under a sublimehq build
-      # prefix that exists on no machine, so plugins' HTTPS needs a bundle.
-      postFixup = (old.postFixup or "") + ''
-        wrapProgram "$out/bin/sublime_text" \
-          --set-default SSL_CERT_FILE "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt"
-      '';
-    });
   theme = config.dotfiles.theme;
   # Terminus calls yellow "brown" and prefixes bright ANSI slots with
   # "light_". Its settings watcher rebuilds the hidden color scheme when
@@ -66,7 +43,7 @@ let
   terminusCache = "${config.xdg.configHome}/sublime-text/Packages/User/Terminus/Terminus.hidden-color-scheme";
 in
 {
-  home.packages = [ sublime4 ];
+  home.packages = [ pkgs.sublime4 ];
 
   # Sublime rereads a color scheme in Packages/User when its file changes, so
   # a switch recolors an open window. The name never changes; what is behind

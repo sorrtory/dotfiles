@@ -16,22 +16,6 @@ let
   # not among them: the manifests carry absolute store paths, so it is not
   # needed, and it would leak into every subprocess mpv spawns.
   gpuDrivers = pkgs.callPackage ../../packages/gpu-drivers.nix { };
-
-  # Nixpkgs pins thumbfast one commit behind upstream, and that commit is the
-  # one that matters on Linux: before it, thumbfast spawned its thumbnailer
-  # with `env = "PATH=..."`, discarding every other variable, which is exactly
-  # the environment a Wayland or X11 subprocess needs. Upstream now strips the
-  # environment only on darwin. The legacy checkout was already on this commit,
-  # so taking the Nixpkgs pin unchanged would have been a regression.
-  thumbfast = pkgs.mpvScripts.thumbfast.overrideAttrs (_: {
-    version = "0-unstable-2026-06-28";
-    src = pkgs.fetchFromGitHub {
-      owner = "po5";
-      repo = "thumbfast";
-      rev = "0f711de3138c9bd6718209d819ac54022c23ded2";
-      hash = "sha256-LVeEtzOMVSgBqN9z6VQLZnxXfrOUoQPOWazVXmj3ZFY=";
-    };
-  });
 in
 {
   # programs.mpv owns the package; mpv.conf and input.conf stay native and
@@ -59,7 +43,8 @@ in
       cut
       uosc
       eisa01.smart-copy-paste-2
-    ]) ++ [ thumbfast ] ++ localScripts;
+      thumbfast
+    ]) ++ localScripts;
   };
 
   xdg.configFile."mpv/mpv.conf".source =

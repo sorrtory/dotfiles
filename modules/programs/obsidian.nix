@@ -59,9 +59,9 @@ in
   };
 
   # Its Electron's sandbox needs a user namespace on Ubuntu, or Obsidian aborts
-  # at startup. Nixpkgs' Electron is shared with Vesktop, and so is the profile.
-  dotfiles.apparmor.usernsAllowances."electron-${lib.versions.major pkgs.electron.version}" = {
-    executable = "${pkgs.electron.unwrapped}/libexec/electron/electron";
+  # at startup. Nixpkgs builds Obsidian with Electron 43 explicitly.
+  dotfiles.apparmor.usernsAllowances."electron-${lib.versions.major pkgs.electron_43.version}" = {
+    executable = "${pkgs.electron_43.unwrapped}/libexec/electron/electron";
     usedBy = [ obsidian ];
   };
 }

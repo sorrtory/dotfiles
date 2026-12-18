@@ -35,7 +35,8 @@ backwards. These are the entries worth re-reading on an update.
 ### gitleaks
 
 - **Defect in:** `pkgs.gitleaks` at 8.30.1, on both pins.
-- **Checked:** 2026-09-20.
+- **Checked:** 2026-12-12 (stock 8.30.1 missed the GitHub token fixture,
+  while pinned 8.18.4 detected it).
 - **Upstream:** [gitleaks#2170](https://github.com/gitleaks/gitleaks/issues/2170),
   closed as completed on 2026-07-28, and
   [#2086](https://github.com/gitleaks/gitleaks/issues/2086) behind it. The fix
@@ -79,31 +80,11 @@ ours rather than a workaround and stays whatever Nixpkgs packages.
 **Removed when** Nixpkgs carries 1.1.7 or later: drop `version` and `src`, keep
 the `postPatch`.
 
-### mpvScripts.thumbfast
-
-- **Defect in:** `pkgs.mpvScripts.thumbfast` at 0-unstable-2025-02-04, on the
-  stable pin. Unstable already carries 0-unstable-2026-06-28.
-- **Checked:** 2026-09-20.
-- **Upstream:** [po5/thumbfast](https://github.com/po5/thumbfast); fixed
-  upstream and in Nixpkgs unstable, so only the release pin is behind.
-- **Defined in:** [modules/programs/mpv.nix](../modules/programs/mpv.nix).
-
-The packaged commit spawns the thumbnailer with `env = "PATH=..."`, which
-discards every other variable — including the Wayland and X11 ones the
-subprocess needs to open a display. Thumbnails never appear on Linux. Upstream
-has since restricted that stripping to darwin.
-
-We pin commit `0f711de`, the commit after the packaged one. The legacy checkout
-was already on it, so taking the Nixpkgs pin unchanged would have been a
-regression rather than a neutral move.
-
-**Removed when** the stable pin reaches `0-unstable-2026-06-28` or later. This
-is the closest to expiry of anything in this file.
-
 ### gnome-extension-manager
 
-- **Defect in:** `pkgs.gnome-extension-manager` at 0.6.5, on both pins.
-- **Checked:** 2026-09-20.
+- **Defect in:** `pkgs.gnome-extension-manager` at 0.7.0, on the stable pin.
+- **Checked:** 2026-12-12 (GIO reported no TLS backend with the stock wrapper
+  and TLS support with the override).
 - **Upstream:** a Nixpkgs packaging defect, not an
   [upstream](https://github.com/mjakeman/extension-manager) one. No issue or PR
   filed as of 2026-09-20 — worth filing, since the fix is one line.
@@ -124,46 +105,17 @@ up and prefixes the path itself.
 **Removed when** Nixpkgs adds the input. Nothing will say so: an extra
 `buildInput` stays harmless-looking forever, which is why this entry exists.
 
-### sublime4
-
-- **Defect in:** `pkgs.sublime4` at 4200, on both pins.
-- **Checked:** 2026-09-20.
-- **Upstream:** no issue; this is an end-of-life runtime in a vendor binary,
-  resolved by Sublime shipping build 4205 or later.
-- **Defined in:**
-  [modules/programs/sublime-text.nix](../modules/programs/sublime-text.nix).
-
-Both plugin hosts of build 4200, the Python 3.3 and 3.8 ones, link OpenSSL 1.1.
-Nixpkgs marks `openssl_1_1` insecure and Hydra builds no insecure package, so
-the permitted-insecure exception this needed compiled OpenSSL 1.1 from source
-on every pin bump. Neither alternative works: no target distro ships OpenSSL
-1.1 for the binary's rpath to find, and the unstable package drops it by
-deleting the 3.3 host, a build Nixpkgs marks broken and which leaves the 3.8
-host unable to load its libraries, so no plugin runs at all.
-
-We link the `libssl.so.1.1` and `libcrypto.so.1.1` that Sublime's own tarball
-already ships — the same end-of-life runtime the official build runs, one patch
-release older at 1.1.1v — so the exposure is unchanged and Nix stops flagging
-it. That copy's compiled-in certificate directory is a sublimehq build prefix
-that exists on no machine, so the wrapper sets `SSL_CERT_FILE` to the Nixpkgs
-CA bundle unless the environment already names one.
-
-**Removed when** the stable pin is build 4205 or later, whose plugin host links
-OpenSSL 3: delete the vendored derivation and the `SSL_CERT_FILE` wrapper
-together. Half-announcing — if Nixpkgs drops the `openssl_1_1` argument,
-`.override` throws; if it only bumps the build, nothing does.
-
 ### nomacs
 
-- **Defect in:** `pkgs.nomacs` at 3.22.1, using Qt 6.11.2 on the stable pin.
-- **Checked:** 2026-10-21 (current-host drag checks and operator review).
-- **Upstream:** no matching issue identified or filed. The exact defect in
-  the Qt/Mutter presentation path has not been isolated; Qt's
-  [RHI implementation](https://github.com/qt/qtbase/blob/v6.11.2/src/gui/painting/qbackingstorerhisupport.cpp#L257)
-  provides the alternative used here.
+- **Defect in:** `pkgs.nomacs` at 3.23.3, using Qt 6.12.1 on the stable pin.
+- **Checked:** 2026-12-12 (package and upstream review).
+- **Upstream:** [nomacs#1715](https://github.com/nomacs/nomacs/issues/1715).
+  The 26.11 package still needs a physical display check with both RHI
+  variables unset.
 - **Defined in:** [modules/programs/nomacs.nix](../modules/programs/nomacs.nix).
 
-Native Wayland stutters when switching images, zooming and panning in
+On 2026-10-21, nomacs 3.22.1 with Qt 6.11.2 stuttered on native Wayland when
+switching images, zooming and panning in
 frameless/fullscreen mode on the current host's 3200x2000, 200%-scaled display.
 XWayland is smooth. A 720x720 JPEG also shows the problem, with image painting
 taking about 2 ms; large-image decoding is not needed to reproduce it.
@@ -187,67 +139,6 @@ was changed.
 **Removed when** default native Wayland presentation, with both RHI variables
 unset, is smooth during normal use on the current host after a Qt or nomacs
 update. Remove the launcher wrapper and this entry together.
-
-## Self-announcing
-
-These patch a named line of someone else's source through `--replace-fail` or
-assert that the original text is present, so the build breaks the moment
-upstream touches it. They still need an entry to say what to do when that
-break arrives, but they will not rot unnoticed.
-
-### vscode
-
-- **Defect in:** `pkgs.vscode` at 1.144.0, on the stable pin.
-- **Checked:** 2026-11-09.
-- **Upstream:** [Nixpkgs#585147](https://github.com/NixOS/nixpkgs/pull/585147)
-  proposes the stable backport; it is still open and unmerged as of the check
-  date. The locked unstable pin's
-  [generic builder](https://github.com/NixOS/nixpkgs/blob/1d060086d60cb76a40cf37109f979d88a5bd6396/pkgs/applications/editors/vscode/generic.nix#L448-L489)
-  already handles the new layout.
-- **Defined in:** [modules/programs/vscode.nix](../modules/programs/vscode.nix).
-
-The stable pin updates VS Code to 1.144.0 but its builder still removes
-`@vscode/ripgrep/bin/rg`. The archive instead ships
-`@vscode/ripgrep-universal/bin/linux-x64/rg`, so `patchPhase` fails before the
-user environment can build.
-
-We replace the old path in the package's `postPatch` with the new Linux x64
-path, preserving the replacement with Nixpkgs' ripgrep and the rest of the
-stable package. The override applies only to 1.144.0. The 1.119.0
-archive still contains the original path. An assertion makes a changed
-builder for 1.144.0 require review.
-
-**Removed when** the stable builder handles `ripgrep-universal` itself: delete
-the override and this entry together, then build the activation package.
-
-### gnomeExtensions.blur-my-shell
-
-- **Defect in:** `pkgs.gnomeExtensions.blur-my-shell` at 72, on both pins.
-- **Checked:** 2026-09-20.
-- **Upstream:** [blur-my-shell#866](https://github.com/aunetx/blur-my-shell/issues/866),
-  fixed by [#867](https://github.com/aunetx/blur-my-shell/pull/867), merged
-  2026-04-29. v72 was published 2026-04-09 and there is no v73, so the fix is
-  in no release.
-- **Defined in:** [modules/desktops/gnome.nix](../modules/desktops/gnome.nix).
-
-With application blur on and GNOME's `workspaces-only-on-primary` set, the
-secondary monitor's windows disappear after a workspace switch. The extension
-patches `_finishWorkspaceSwitch` to hide every window of every inactive
-workspace, and a window on the secondary monitor counts as being on all
-workspaces, so hiding it for one inactive workspace hides it everywhere. The
-windows keep working and still appear in the overview and Alt+Tab; nothing is
-drawn.
-
-Nixpkgs fetches this from the published zip on extensions.gnome.org rather than
-from git, so neither pin can carry the fix before upstream tags a release — the
-unstable pin is no help here.
-
-We apply the upstream hunk to `components/overview.js`, skipping windows for
-which `is_on_all_workspaces()` holds.
-
-**Removed when** the packaged version rises above 72. `--replace-fail` breaks
-the build at that point rather than leaving a patch that silently matches
-nothing.
 
 ## Neovim plugins
 
@@ -333,6 +224,9 @@ verify discovery and a scan in Document Scanner.
 
 ## Removed
 
+- **mpvScripts.thumbfast:** source override removed on 2026-12-12. Nixpkgs
+  26.11 packages the identical commit, `0f711de`, with the Linux thumbnailer
+  environment fix.
 - **python3Packages.spotapi:** proxy fallback removed on 2026-11-09 after
   confirming that unpatched 1.2.8 honors `HTTPS_PROXY` and `https_proxy` through
   [curl_cffi](https://github.com/Aran404/SpotAPI/commit/369bbc691f6492d57fbbd5b6dd85d12163e6fd8c).

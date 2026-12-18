@@ -669,9 +669,7 @@ The [local package](../packages/mpv-fuzzydir.nix) supplies the recursive syntax 
 - **State:** Active.
 - **Owner:** [MPV module](../modules/programs/mpv.nix).
 
-Nixpkgs `mpvScripts.thumbfast` with its source overridden to upstream head,
-one commit ahead. See the [workaround](WORKAROUNDS.md#mpvscriptsthumbfast)
-for the defect and removal condition.
+Nixpkgs `mpvScripts.thumbfast`.
 
 ### MPV script: `uosc`
 
@@ -1067,7 +1065,7 @@ package does not update an already prepared USB drive.
 Nixpkgs marks Ventoy unfree and insecure because it bundles binaries whose
 source and licensing cannot be fully verified; installing through Nix does
 not resolve that upstream trust concern. The [flake](../flake.nix) explicitly
-allows `ventoy` and only the insecure version `ventoy-1.1.12`; revisit that
+allows `ventoy` and only the insecure version `ventoy-1.1.18`; revisit that
 exception on a package update. See [Nixpkgs issue #404663](https://github.com/NixOS/nixpkgs/issues/404663).
 
 ### Vesktop
