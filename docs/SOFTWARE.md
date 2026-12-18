@@ -204,6 +204,18 @@ authentication remains machine-local.
 
 The package input is pinned in the [flake](../flake.nix).
 
+### Codex Auth (`codex-auth`)
+
+- **Purpose:** Switch between local Codex accounts.
+- **State:** Active.
+- **Owner:** [Home Manager global packages](../modules/packages.nix).
+
+Neither Nixpkgs pin carries Codex Auth, so the [local package](../packages/codex-auth.nix)
+pins the upstream Linux binary. Its launcher sets the same sing-box proxy as
+Codex for the tool and its children, including `curl` for usage checks.
+Account files stay under the local Codex home. Use `codex-auth list --skip-api`
+to skip the [authenticated usage requests](https://github.com/Loongphy/codex-auth#disclaimer).
+
 ### `convert-to`
 
 - **Purpose:** Convert media and image files already on disk.

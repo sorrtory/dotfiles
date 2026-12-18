@@ -40,6 +40,10 @@ in
       name = "codex";
       package = codex;
     }
+    {
+      name = "codex-auth";
+      package = pkgs.callPackage ../packages/codex-auth.nix { };
+    }
   ];
 
   home.packages = [

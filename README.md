@@ -192,9 +192,8 @@ The sing-box user service exposes SOCKS5/HTTP at `127.0.0.1:1080` and HTTP at
 `proxy-on` / `proxy-off` in one shell. To resolve names through the proxy with
 curl, use `curl --proxy socks5h://127.0.0.1:1080 https://api.ipify.org`.
 The shell helper's `socks5://` setting does not itself guarantee remote DNS.
-The `claude` and `codex` launchers always use the HTTP listener independently
-of the current shell's proxy settings, because neither program has a proxy
-option of its own to pass.
+The `claude`, `codex` and `codex-auth` launchers set the HTTP proxy for
+themselves and their child processes regardless of the shell's proxy settings.
 
 The downloaders do have one, so they are not wrapped. `$PROXY` holds the HTTP
 listener's address, and the `download` command translates it into whichever
