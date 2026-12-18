@@ -272,6 +272,7 @@ in
     programs.gnome-shell = {
       enable = true;
       extensions = with pkgs.gnomeExtensions; [
+        { package = activate-window-by-title; } # Focus WezTerm after Files opens a tab.
         { package = blur-my-shell; }
         { package = clipboard-indicator; }
         { package = hide-top-bar; }

@@ -38,9 +38,8 @@ Press again to cycle through its windows.
 - `Super+M` — AyuGram
 - `Super+S` — Spotify
 
-In Files, `Ctrl+.` opens the current folder in a new WezTerm tab.
-If WezTerm is closed, it opens a window. If Files stays in front,
-press `Ctrl+Alt+T` to bring WezTerm forward.
+In Files, `Ctrl+.` opens the current folder in a new WezTerm tab and
+brings the terminal forward. If WezTerm is closed, it opens a window.
 
 ## Screenshots
 

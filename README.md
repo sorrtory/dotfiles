@@ -392,7 +392,11 @@ gnome-extensions enable run-or-raise@edvard.cz
 ```
 
 Nautilus's “Open in Console” (`Ctrl+.`, or `E` in the context menu) opens the
-folder in a new WezTerm tab. If WezTerm is closed, it opens a window.
+folder in a new WezTerm tab and brings the terminal forward. If WezTerm is
+closed, it opens a window. After the first activation with the Activate
+Window By Title extension, sign out and back in so GNOME loads it. Until
+then, `Ctrl+Alt+T` brings the terminal forward.
+
 Nautilus hard-codes Ptyxis's D-Bus name for that action, so the WezTerm
 module installs a user D-Bus service that answers to that name.
 Launching Ptyxis from the app grid opens WezTerm too. To get the real

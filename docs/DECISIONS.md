@@ -384,6 +384,15 @@ requested folder. The user service directory takes precedence over the host's,
 so no host file is modified and nothing needs root. This deliberately replaces
 Ptyxis for every D-Bus caller, including its DBusActivatable desktop entry.
 
+On Wayland, WezTerm can select a new tab but cannot raise its own window.
+After a successful tab launch, `wezterm-console` asks the GNOME extension
+Activate Window By Title to focus WezTerm by its exact window class. It sets
+the extension's match order to most recently used so the window matches
+WezTerm's choice when several are open. The extension lets session bus
+clients activate windows. Run or Raise's separate D-Bus interface stays
+disabled because it also accepts commands to execute. If the extension is
+unavailable, the tab still opens.
+
 ## Secrets and authentication
 
 SOPS holds reproducible machine secrets. The recovery vault is the operator's main KeePassXC database; it holds passwords, recovery codes, human/root credentials, and an attachment containing the private age identity. OS or application keyrings hold mutable sessions such as GitHub CLI, Codex, OAuth, and browser logins.
