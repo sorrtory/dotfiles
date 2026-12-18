@@ -453,7 +453,13 @@ Nix development-shell tool used by repository checks.
 
 - **Purpose:** Read rendered Markdown in the terminal with `glow README.md`.
 - **State:** Active.
-- **Owner:** [Home Manager global packages](../modules/packages.nix).
+- **Owner:** [Home Manager global packages](../modules/packages.nix) and
+  [Zsh](../modules/programs/zsh.nix) for the `mdr` alias.
+
+`mdr README.md` opens a centered reading column up to 88 cells wide. It
+reflows as the pane shrinks. Use `mdr` to browse the current directory or
+`mdr docs/` to browse another one. Press Enter to open a file, Esc to return
+to the list, and `q` to quit. Plain `glow` keeps its upstream behavior.
 
 ### GNOME Extensions Manager (`gnome-shell-extension-manager`)
 

@@ -3,6 +3,12 @@
 let
   themeFile = "${config.dotfiles.theme.dataDir}/zsh.zsh";
   zshCustom = "${config.xdg.dataHome}/dotfiles/zsh-custom";
+
+  # Only mdr centers the pager and keeps the file body for resize events
+  # (see docs/WORKAROUNDS.md). The glow on PATH stays stock.
+  glowReader = pkgs.glow.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ [ ../../packages/glow-reader.patch ];
+  });
 in
 {
   # The prompt, the highlighting and the completion listing come from the
@@ -127,6 +133,7 @@ in
       ll = "eza -la --icons=auto --group-directories-first --git --header";
       lt = "eza --tree --level=2 --icons=auto --group-directories-first";
       lg = "lazygit";
+      mdr = "${lib.getExe glowReader} --tui --width 88";
       gacdate = ''git add -A && git commit -m "$(date '+%-d %b %Y, %H:%M:%S')"'';
       gcdate = ''git commit -m "$(date '+%-d %b %Y, %H:%M:%S')"'';
       gpdate = ''git add -A && git commit -m "$(date '+%-d %b %Y, %H:%M:%S')" && git push'';

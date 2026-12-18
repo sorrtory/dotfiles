@@ -140,6 +140,27 @@ was changed.
 unset, is smooth during normal use on the current host after a Qt or nomacs
 update. Remove the launcher wrapper and this entry together.
 
+## Self-announcing
+
+### Glow
+
+- **Defect in:** `pkgs.glow` at 3.0.0, on the stable pin.
+- **Checked:** 2026-12-19 in tmux with `glow -t -w 88 README.md`.
+- **Upstream:** [Glow's document initialization](https://github.com/charmbracelet/glow/blob/v3.0.0/ui/ui.go#L149-L175)
+  and [resize handler](https://github.com/charmbracelet/glow/blob/v3.0.0/ui/pager.go#L198-L201).
+- **Defined in:** [Zsh](../modules/programs/zsh.nix) and the
+  [reader patch](../packages/glow-reader.patch).
+
+Opening a file directly renders it before the terminal size is known and
+leaves the cached document empty. Resizing then clears the page. The `mdr`
+build retains the original text and renders it on the first size event and
+on subsequent resizes. It consistently hides front matter on each render.
+
+**Removed when** stock Glow wraps directly opened files at startup and keeps
+them visible through resizes. Retest with the
+[reader test](../tests/glow_reader_test.sh) after dropping the caching changes.
+Keep the centered viewport until upstream offers equivalent behavior.
+
 ## Neovim plugins
 
 lazy.nvim pins these in

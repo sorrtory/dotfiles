@@ -1,0 +1,63 @@
+diff --git a/main.go b/main.go
+index cfcf1a8..bdfa6dc 100644
+--- a/main.go
++++ b/main.go
+@@ -275 +275 @@ func executeCLI(cmd *cobra.Command, src *source, w io.Writer) error {
+-	b, err := io.ReadAll(src.reader)
++	raw, err := io.ReadAll(src.reader)
+@@ -280 +280 @@ func executeCLI(cmd *cobra.Command, src *source, w io.Writer) error {
+-	b = utils.RemoveFrontmatter(b)
++	b := utils.RemoveFrontmatter(raw)
+@@ -338 +338 @@ func executeCLI(cmd *cobra.Command, src *source, w io.Writer) error {
+-		return runTUI(path, content)
++		return runTUI(path, string(raw))
+diff --git a/ui/pager.go b/ui/pager.go
+index 62816b4..e73920d 100644
+--- a/ui/pager.go
++++ b/ui/pager.go
+@@ -73 +73,4 @@ func (m *pagerModel) setSize(w, h int) {
+-	m.viewport.SetWidth(w)
++	if width := int(m.common.cfg.GlamourMaxWidth); width > 0 {
++		w = min(w, width)
++	}
++	m.viewport.SetWidth(w)
+@@ -201 +204 @@ func (m pagerModel) update(msg tea.Msg) (pagerModel, tea.Cmd) {
+-		return m, renderWithGlamour(m, m.currentDocument.Body)
++		return m, renderWithGlamour(m)
+@@ -215 +218 @@ func (m pagerModel) View() string {
+-	fmt.Fprint(&b, m.viewport.View()+"\n")
++	fmt.Fprintln(&b, lipgloss.PlaceHorizontal(m.common.width, lipgloss.Center, m.viewport.View()))
+@@ -342 +345 @@ func (m pagerModel) helpView() (s string) {
+-func renderWithGlamour(m pagerModel, md string) tea.Cmd {
++func renderWithGlamour(m pagerModel) tea.Cmd {
+@@ -344 +347,2 @@ func renderWithGlamour(m pagerModel, md string) tea.Cmd {
+-		s, err := glamourRender(m, md)
++		body := utils.RemoveFrontmatter([]byte(m.currentDocument.Body))
++		s, err := glamourRender(m, string(body))
+diff --git a/ui/ui.go b/ui/ui.go
+index 450b84e..190d53f 100644
+--- a/ui/ui.go
++++ b/ui/ui.go
+@@ -12 +11,0 @@ import (
+-	"charm.land/glow/v3/utils"
+@@ -152 +151,2 @@ func newModel(cfg Config, content string) tea.Model {
+-			localPath: path,
++			localPath: path,
++			Body:      content,
+@@ -164,2 +164 @@ func (m model) Init() tea.Cmd {
+-	switch m.state {
+-	case stateShowStash:
++	if m.state == stateShowStash {
+@@ -167,8 +165,0 @@ func (m model) Init() tea.Cmd {
+-	case stateShowDocument:
+-		content, err := os.ReadFile(m.common.cfg.Path)
+-		if err != nil {
+-			log.Error("unable to read file", "file", m.common.cfg.Path, "error", err)
+-			return func() tea.Msg { return errMsg{err} }
+-		}
+-		body := string(utils.RemoveFrontmatter(content))
+-		cmds = append(cmds, renderWithGlamour(m.pager, body))
+@@ -256,2 +247 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+-		body := string(utils.RemoveFrontmatter([]byte(msg.Body)))
+-		cmds = append(cmds, renderWithGlamour(m.pager, body))
++		cmds = append(cmds, renderWithGlamour(m.pager))
