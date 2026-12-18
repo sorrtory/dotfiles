@@ -19,17 +19,13 @@ let
   );
 in
 {
-  # proxy.pac carries no credentials, but it is a personal blocklist and this
-  # repository is public, so it is sops ciphertext like the WireGuard configs
-  # rather than a plaintext file. Declared here, next to the one thing that
-  # reads it, rather than in modules/secrets.nix, matching how sing-box
-  # declares its own WireGuard identity locally.
   # Firefox reads userContent.css once, at startup.
   dotfiles.theme.apps.firefox = {
     label = "Firefox internal pages and palette";
     apply = "restart";
   };
 
+  # Keep the personal routing rules encrypted in the public repository.
   sops.secrets."proxy.pac" = {
     sopsFile = ../../secrets/proxy.pac;
     format = "binary";
