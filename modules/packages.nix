@@ -84,6 +84,7 @@ in
     # compile_commands.json, which CMake writes with
     # CMAKE_EXPORT_COMPILE_COMMANDS=ON.
     clang-tools
+    clippy
 
     cmake
     # Times New Roman (regular, bold, italic and bold italic), plus the other
@@ -170,6 +171,7 @@ in
 
     ripgrep
     (rustc.override { sysroot = rustSysroot; })
+    rustfmt
 
     # For bash-language-server, which Neovim's bashls runs and which reports
     # diagnostics only when shellcheck is on PATH, and for checking scripts by

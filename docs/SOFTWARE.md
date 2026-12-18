@@ -874,11 +874,12 @@ The pinned derivation is in the [local package](../packages/rewaita.nix).
 
 ### Rust and Cargo
 
-- **Purpose:** Rust compiler and package manager.
+- **Purpose:** Rust compiler, Cargo, rustfmt for formatting and Clippy for linting.
 - **State:** Active.
 - **Owner:** [Home Manager global packages](../modules/packages.nix).
 
-Home Manager global development baseline; replaces Rustup for the global default.
+Home Manager provides the default Rust toolchain. Neovim uses the same
+tools as `cargo fmt` and `cargo clippy`.
 
 ### screen
 
