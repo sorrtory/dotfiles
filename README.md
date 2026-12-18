@@ -12,6 +12,9 @@ progress; active work is tracked in [`.scratch/`](.scratch/), and
 [staging evidence](docs/STAGING.md) records what ran on fresh machines. The
 current profile targets user `z` on `x86_64-linux`.
 
+See [GNOME keyboard shortcuts](docs/SHORTCUTS.md) for apps, media, windows,
+workspaces, screenshots and keyboard layouts.
+
 The installed selectable VPN is described in
 [the operator guide](docs/VPN.md) and
 [the decision log](docs/DECISIONS.md#scripts-and-privileged-networking). The
@@ -373,24 +376,16 @@ See the [Wget download options](https://www.gnu.org/software/wget/manual/wget.ht
 
 ### GNOME application shortcuts
 
-Application shortcuts use Run or Raise: focus an existing matching window,
-restore it if minimized, and switch to its workspace. If no window matches,
-launch the app. With several matching windows, the first press selects the
-most recently used one; pressing again while one is focused cycles through
-the others. A single matching window stays focused.
+See the [shortcut guide](docs/SHORTCUTS.md) for the key combinations.
+Run or Raise restores minimized windows and switches to their workspace.
+The private Notes shortcut always runs `vault notes` to check the vault and
+open its private Obsidian profile.
 
-This covers `Ctrl+Alt+T` (WezTerm), `Super+F` (Firefox), `Super+E` (Files),
-`Super+C` (Code), `Super+T` (Sublime), `Super+S` (Spotify), and `Super+M`
-(AyuGram). `Super+K` selects the Knowledge-Database Obsidian vault and
-`Super+N` selects private Notes and always runs `vault notes` to check that the
-vault is unlocked and open its private Obsidian profile. `Shift+F11` always
-starts an interactive screenshot.
-
-After activating this change, log out and back in so GNOME discovers the
-extension and releases the old launcher bindings. The bindings and window
-matches live in [the GNOME module](modules/desktops/gnome.nix), which generates
-`~/.config/run-or-raise/shortcuts.conf`. Later shortcut edits need an extension
-reload after activation, or another login:
+[The GNOME module](modules/desktops/gnome.nix) generates
+`~/.config/run-or-raise/shortcuts.conf`. After the first activation, log out
+and back in so GNOME discovers the extension and releases the old bindings.
+After later launcher edits, activate and either sign in again or reload
+Run or Raise with these commands.
 
 ```bash
 gnome-extensions disable run-or-raise@edvard.cz
