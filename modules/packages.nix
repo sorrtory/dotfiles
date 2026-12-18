@@ -106,6 +106,7 @@ in
     gcc
     gdb
     gh
+    glow
     gnumake
     go
     golangci-lint

@@ -449,6 +449,12 @@ recovery app; its sign-in stays machine-local session state.
 
 Nix development-shell tool used by repository checks.
 
+### Glow
+
+- **Purpose:** Read rendered Markdown in the terminal with `glow README.md`.
+- **State:** Active.
+- **Owner:** [Home Manager global packages](../modules/packages.nix).
+
 ### GNOME Extensions Manager (`gnome-shell-extension-manager`)
 
 - **Purpose:** Manage GNOME Shell extensions.
